@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:${random.uuid}
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+  flyway:
+    enabled: false
+
+server:
+  address: 127.0.0.1
