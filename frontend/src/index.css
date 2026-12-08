@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme static {
+  --font-sans: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
+  --color-brand-primary: #0f172a;
+  --color-brand-secondary: #1e293b;
+  --color-accent: #10b981;
+  --color-accent-hover: #059669;
+  --color-income: #10b981;
+  --color-expense: #ef4444;
+  --color-warning: #f59e0b;
+}
+
+@theme inline {
+  --color-canvas: var(--fintrack-background);
+  --color-surface: var(--fintrack-surface);
+  --color-foreground: var(--fintrack-text);
+  --color-muted: var(--fintrack-muted);
+  --color-line: var(--fintrack-border);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --fintrack-background: #f8fafc;
+    --fintrack-surface: #ffffff;
+    --fintrack-text: #0f172a;
+    --fintrack-muted: #64748b;
+    --fintrack-border: #e2e8f0;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --fintrack-background: #0f172a;
+    --fintrack-surface: #1e293b;
+    --fintrack-text: #f8fafc;
+    --fintrack-muted: #94a3b8;
+    --fintrack-border: #334155;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-foreground antialiased;
+  }
+}
