@@ -28,3 +28,12 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/fintrack}
     username: ${DB_USER:fintrack}
     password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 5
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true

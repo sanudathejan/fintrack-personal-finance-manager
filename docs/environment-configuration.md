@@ -11,7 +11,7 @@ if (-not (Test-Path -LiteralPath 'frontend/.env.local')) {
 }
 ```
 
-Spring Boot does not automatically load the repository-root `.env` file. Pass backend values through the process environment. The root file also serves as a reference for the Docker Compose setup planned for Task 09. Vite reads environment files from `frontend/` when it starts. Restart Vite or rebuild the bundle after changing its settings.
+Docker Compose reads the repository-root `.env` file for interpolation. Spring Boot does not automatically load it, so pass backend values through the process environment. See the [local PostgreSQL setup](docker-database-setup.md) for service startup and a Node-based environment loader. Vite reads environment files from `frontend/` when it starts. Restart Vite or rebuild the bundle after changing its settings.
 
 ## Backend and Compose variables
 
@@ -23,7 +23,7 @@ Spring Boot does not automatically load the repository-root `.env` file. Pass ba
 | `DB_URL` | The backend's single JDBC connection URL. `local` defaults to `jdbc:postgresql://localhost:5432/fintrack`. `prod` requires an explicit PostgreSQL JDBC URL. Keep credentials in the separate variables. |
 | `DB_USER` | PostgreSQL username. Defaults to `fintrack` in `local`; required in `prod`. |
 | `DB_PASSWORD` | Required for PostgreSQL access. The example is empty and the profiles supply no password default. |
-| `DB_HOST`, `DB_PORT`, `DB_NAME` | Task 09 Compose inputs. The example uses `localhost`, `5432`, and `fintrack`. Spring Boot uses `DB_URL` directly. Update that URL when changing the connection target. |
+| `DB_HOST`, `DB_PORT`, `DB_NAME` | `DB_HOST` documents the host-side address. Compose uses `DB_PORT` for the loopback port and requires `DB_NAME` for database initialization. The example uses `localhost`, `5432`, and `fintrack`. Update `DB_URL` when changing the connection target. |
 | `CORS_ALLOWED_ORIGINS` | Comma-separated exact browser origins. `local` defaults to `http://localhost:5173`. The base profile has no allowlist entries. `prod` requires at least one explicit HTTPS origin. |
 | `JWT_EXPIRATION_MS` | Optional positive integer in milliseconds. Defaults to `3600000`. The value is bound for future JWT authentication. |
 | `JWT_SECRET` | Reserved for the JWT token provider. It becomes mandatory when that provider is introduced. Keep the example empty. |
@@ -35,7 +35,7 @@ CORS applies to `/api/v1/**`. Origins include scheme and host plus a port when a
 - **Default** exposes public `GET /actuator/health`, disables OpenAPI and Swagger UI, and disables embedded datasource fallback.
 - **`local`** binds to `127.0.0.1` and enables `/v3/api-docs` and `/swagger-ui/index.html`. It uses PostgreSQL settings from the process environment, with local defaults for the URL and username.
 - **`prod`** binds to `0.0.0.0` for container compatibility. It requires an explicit datasource and trusted HTTPS origins, validates the database schema, enables Flyway, and omits sensitive error details. Documentation stays disabled when `prod` and `local` are both active.
-- **`test`** lives in test resources. Maven smoke tests use an isolated in-memory H2 database with Hibernate create/drop and Flyway disabled. The test profile and H2 are excluded from the executable JAR. PostgreSQL and migration verification are planned for a later task.
+- **`test`** lives in test resources. Standard Maven smoke tests use isolated in-memory H2 databases with Hibernate create/drop and Flyway disabled. The test profile and H2 are excluded from the executable JAR. Use the opt-in `postgres-integration` Maven profile to test the local PostgreSQL service and Flyway initialization.
 
 Once PostgreSQL is provisioned, set backend variables in the PowerShell session that will launch Maven. `Read-Host -AsSecureString` keeps the password out of shell history and console output.
 

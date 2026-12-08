@@ -32,7 +32,7 @@ OpenAPI and Swagger UI are disabled by default. Explicitly activating the `local
 
 Run `./mvnw.cmd clean test` from `backend/` in PowerShell. The tests activate the test-only `test` profile, use a separate H2 in-memory database per application context, and let Hibernate create and drop the schema. Flyway is disabled for these tests. The local documentation tests combine `test` and `local` so they can exercise both documentation endpoints using H2.
 
-Before running the backend outside tests, provide the PostgreSQL datasource URL and credentials through external configuration and add PostgreSQL migrations. Verify migration and database behavior against PostgreSQL. The authentication task will supply the authentication mechanism and externally managed signing keys.
+To run the backend outside tests, follow the [local PostgreSQL setup](docker-database-setup.md) and supply the datasource URL and credentials through the process environment. Flyway initializes migration history on the local database. Application migrations begin in Task 11, and the authentication task will supply the authentication mechanism and externally managed signing keys.
 
 ## Repository access
 
