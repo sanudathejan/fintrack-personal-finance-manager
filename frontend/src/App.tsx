@@ -1,3 +1,6 @@
+import { ChartNoAxesColumnIncreasing } from 'lucide-react'
+import { cn } from './utils/cn'
+
 const previewColors = [
   { name: 'Income', className: 'bg-income' },
   { name: 'Expense', className: 'bg-expense' },
@@ -9,10 +12,8 @@ function App() {
     <div className="mx-auto flex min-h-svh w-full max-w-6xl flex-col px-5 sm:px-8 lg:px-12">
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-line py-5 sm:py-7">
         <div className="flex items-center gap-3 text-xl font-bold tracking-tight">
-          <span aria-hidden="true" className="flex size-9 items-end justify-center gap-0.5 rounded-xl bg-brand-primary pb-2.5">
-            <span className="h-2 w-1 rounded-full bg-accent" />
-            <span className="h-3 w-1 rounded-full bg-accent" />
-            <span className="h-4 w-1 rounded-full bg-accent" />
+          <span aria-hidden="true" className="grid size-9 place-items-center rounded-xl bg-brand-primary">
+            <ChartNoAxesColumnIncreasing className="size-5 text-accent" strokeWidth={2.75} />
           </span>
           FinTrack
         </div>
@@ -44,7 +45,7 @@ function App() {
           <ul className="mt-6 divide-y divide-line">
             {previewColors.map(({ name, className }) => (
               <li key={name} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                <span aria-hidden="true" className={`size-8 shrink-0 rounded-lg ${className}`} />
+                <span aria-hidden="true" className={cn('size-8 shrink-0 rounded-lg', className)} />
                 <span className="text-sm font-medium">{name}</span>
               </li>
             ))}
