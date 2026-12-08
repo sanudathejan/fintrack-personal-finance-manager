@@ -9,6 +9,10 @@
 !.env.example
 *.pem
 *.key
+*.p12
+*.pfx
+*.jks
+*.keystore
 secrets/
 
 # Frontend - React / TypeScript
@@ -68,4 +72,6 @@ playwright-report/
 
 # Local configuration
 application-local.yml
+application-local.yaml
 application-local.properties
+!/backend/src/main/resources/application-local.yml

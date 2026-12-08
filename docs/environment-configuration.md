@@ -1,0 +1,85 @@
+# FinTrack environment configuration
+
+Copy the examples from the repository root to create local reference files. The commands preserve existing files.
+
+```powershell
+if (-not (Test-Path -LiteralPath '.env')) {
+    Copy-Item -LiteralPath '.env.example' -Destination '.env'
+}
+if (-not (Test-Path -LiteralPath 'frontend/.env.local')) {
+    Copy-Item -LiteralPath 'frontend/.env.example' -Destination 'frontend/.env.local'
+}
+```
+
+Spring Boot does not automatically load the repository-root `.env` file. Pass backend values through the process environment. The root file also serves as a reference for the Docker Compose setup planned for Task 09. Vite reads environment files from `frontend/` when it starts. Restart Vite or rebuild the bundle after changing its settings.
+
+## Backend and Compose variables
+
+| Variable | Required and default behavior |
+| --- | --- |
+| `APP_ENV` | Optional label (`development`, `production`, or `test`). Defaults to `development`, or `production` under the `prod` profile. Profile selection uses `SPRING_PROFILES_ACTIVE`. |
+| `SERVER_PORT` | Optional HTTP port. Defaults to `8080`. |
+| `SPRING_PROFILES_ACTIVE` | Set `local` explicitly for local documentation and datasource defaults. Set `prod` explicitly for production settings. By default the backend uses Spring's default profile. |
+| `DB_URL` | The backend's single JDBC connection URL. `local` defaults to `jdbc:postgresql://localhost:5432/fintrack`. `prod` requires an explicit PostgreSQL JDBC URL. Keep credentials in the separate variables. |
+| `DB_USER` | PostgreSQL username. Defaults to `fintrack` in `local`; required in `prod`. |
+| `DB_PASSWORD` | Required for PostgreSQL access. The example is empty and the profiles supply no password default. |
+| `DB_HOST`, `DB_PORT`, `DB_NAME` | Task 09 Compose inputs. The example uses `localhost`, `5432`, and `fintrack`. Spring Boot uses `DB_URL` directly. Update that URL when changing the connection target. |
+| `CORS_ALLOWED_ORIGINS` | Comma-separated exact browser origins. `local` defaults to `http://localhost:5173`. The base profile has no allowlist entries. `prod` requires at least one explicit HTTPS origin. |
+| `JWT_EXPIRATION_MS` | Optional positive integer in milliseconds. Defaults to `3600000`. The value is bound for future JWT authentication. |
+| `JWT_SECRET` | Reserved for the JWT token provider. It becomes mandatory when that provider is introduced. Keep the example empty. |
+
+CORS applies to `/api/v1/**`. Origins include scheme and host plus a port when applicable, with no trailing slash, wildcard, credentials, path, query, or fragment. The API permits `GET`, `HEAD`, `POST`, `PUT`, `PATCH`, and `DELETE` and accepts the `Authorization` and `Content-Type` request headers. Cross-origin credentials are disabled. Authentication and CSRF checks still apply to API requests after CORS processing.
+
+## Spring profiles
+
+- **Default** exposes public `GET /actuator/health`, disables OpenAPI and Swagger UI, and disables embedded datasource fallback.
+- **`local`** binds to `127.0.0.1` and enables `/v3/api-docs` and `/swagger-ui/index.html`. It uses PostgreSQL settings from the process environment, with local defaults for the URL and username.
+- **`prod`** binds to `0.0.0.0` for container compatibility. It requires an explicit datasource and trusted HTTPS origins, validates the database schema, enables Flyway, and omits sensitive error details. Documentation stays disabled when `prod` and `local` are both active.
+- **`test`** lives in test resources. Maven smoke tests use an isolated in-memory H2 database with Hibernate create/drop and Flyway disabled. The test profile and H2 are excluded from the executable JAR. PostgreSQL and migration verification are planned for a later task.
+
+Once PostgreSQL is provisioned, set backend variables in the PowerShell session that will launch Maven. `Read-Host -AsSecureString` keeps the password out of shell history and console output.
+
+```powershell
+$env:SPRING_PROFILES_ACTIVE = 'local'
+$env:APP_ENV = 'development'
+$env:DB_URL = 'jdbc:postgresql://localhost:5432/fintrack'
+$env:DB_USER = 'fintrack'
+$databasePassword = Read-Host 'PostgreSQL password' -AsSecureString
+$env:DB_PASSWORD = [System.Net.NetworkCredential]::new('', $databasePassword).Password
+
+Push-Location backend
+try {
+    .\mvnw.cmd spring-boot:run
+} finally {
+    Pop-Location
+    Remove-Item Env:DB_PASSWORD -ErrorAction SilentlyContinue
+}
+```
+
+In IntelliJ, use the Spring Boot or Maven run configuration's **Environment variables** field to pass the same variables to the backend process. Keep configurations with secrets private and use a secret manager or deployment-injected environment for shared systems.
+
+When the JWT token provider is introduced, generate a Base64 secret from cryptographically random bytes and place it in the backend process environment or a secret manager. The following PowerShell example generates 32 bytes without printing the result. The provider will need to decode the Base64 value and use a key length appropriate for its signing algorithm.
+
+```powershell
+$keyBytes = New-Object byte[] 32
+$random = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+try {
+    $random.GetBytes($keyBytes)
+    $env:JWT_SECRET = [Convert]::ToBase64String($keyBytes)
+} finally {
+    $random.Dispose()
+    [Array]::Clear($keyBytes, 0, $keyBytes.Length)
+}
+```
+
+## Frontend variables
+
+| Public variable | Defaults and validation |
+| --- | --- |
+| `VITE_APP_NAME` | Defaults to `FinTrack`. A supplied value must be non-empty. |
+| `VITE_API_BASE_URL` | Development defaults to `http://localhost:8080/api/v1`. Production builds default to the same-origin `/api/v1`. Supply an absolute HTTP(S) URL for a separate API origin, without credentials, a query, or a fragment. |
+| `VITE_APP_CURRENCY` | Defaults to `LKR`. A supplied value must be three uppercase letters. |
+
+From `frontend/`, run `npm ci` and then `npm run dev`. For example, set `$env:VITE_APP_NAME = 'FinTrack Local'` before starting Vite to override the local file for that process. To use the same-origin production default, leave `VITE_API_BASE_URL` unset in the production build environment and Vite env files. In particular, the example frontend file supplies a local URL and should be used for local development.
+
+Every `VITE_` variable is public and can be embedded in browser code. Keep database passwords, JWT signing secrets, and private API keys in backend-only configuration. Commit the `.env.example` files and placeholder-only Spring profiles. Keep actual `.env` files, private keys, and keystores out of Git.

@@ -6,6 +6,7 @@ import org.skyscreamer.jsonassert.JSONAssert;
 import org.skyscreamer.jsonassert.JSONCompareMode;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.http.HttpHeaders;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.web.client.RestClient;
 
@@ -46,5 +47,24 @@ class LocalOpenApiTests {
 		assertThat(ui.getBody()).contains("Swagger UI");
 		assertThat(config.getStatusCode().value()).isEqualTo(200);
 		JSONAssert.assertEquals("{\"url\":\"/v3/api-docs\"}", config.getBody(), JSONCompareMode.LENIENT);
+	}
+
+	@Test
+	void localProfileAllowsFrontendPreflightButProtectsTheApiRequest() {
+		String origin = "http://localhost:5173";
+		var preflight = client.options().uri("/api/v1/transactions")
+				.header(HttpHeaders.ORIGIN, origin)
+				.header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST")
+				.header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "authorization,content-type")
+				.retrieve().toBodilessEntity();
+
+		assertThat(preflight.getStatusCode().value()).isEqualTo(200);
+		assertThat(preflight.getHeaders().getAccessControlAllowOrigin()).isEqualTo(origin);
+		assertThat(preflight.getHeaders().containsHeader(HttpHeaders.ACCESS_CONTROL_ALLOW_CREDENTIALS)).isFalse();
+		client.get().uri("/api/v1/transactions").header(HttpHeaders.ORIGIN, origin).exchange((request, response) -> {
+			assertThat(response.getStatusCode().value()).isEqualTo(401);
+			assertThat(response.getHeaders().getAccessControlAllowOrigin()).isEqualTo(origin);
+			return null;
+		});
 	}
 }
