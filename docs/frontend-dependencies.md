@@ -2,6 +2,8 @@
 
 The frontend manifest declares version ranges. `frontend/package-lock.json` records the exact versions used by `npm ci`.
 
+See the [development guide](development-guide.md) for frontend commands and [architecture](architecture.md) for the frontend's current and planned responsibilities.
+
 | Library | Intended use in FinTrack |
 | --- | --- |
 | `react-router-dom` | Define client-side routes, nested layouts, and route guards that redirect unauthenticated users. The backend enforces authorization. |

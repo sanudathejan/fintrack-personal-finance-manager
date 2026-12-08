@@ -17,6 +17,8 @@ if (-not (Test-Path -LiteralPath '.env')) {
 
 Compose reads `.env` for interpolation. It requires `DB_NAME`, `DB_USER`, and a non-empty `DB_PASSWORD`. The example uses database and role `fintrack`. `DB_PORT` defaults to `5432`. `DB_HOST` documents the host-side address, and the Compose binding is always loopback. Spring Boot uses `DB_URL` as its single connection URL. If port `5432` is occupied, choose a free port such as `5433` and update both `DB_PORT` and the port in `DB_URL`. Keep `JWT_SECRET` empty until JWT authentication is introduced.
 
+On the verified developer machine, the existing FinTrack container publishes `127.0.0.1:5433` to internal port `5432`. Its JDBC URL is `jdbc:postgresql://localhost:5433/fintrack`. Preserve the existing local file, container, and volume when working on that machine. [Full development workflow](development-guide.md)
+
 The official image creates an elevated bootstrap user for local development. Its initialization variables apply when the volume is first created. Editing `.env` after initialization does not change credentials in the database. Use separately provisioned least-privilege roles in production and keep credentials in the deployment environment or a secret manager. [Official PostgreSQL image](https://hub.docker.com/_/postgres)
 
 ## Start, check, and stop PostgreSQL

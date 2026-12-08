@@ -2,74 +2,106 @@
 
 > Track smarter. Spend better.
 
-FinTrack is a modern full-stack personal finance management platform designed to help users manage their income, expenses, budgets, and savings goals through a centralized and user-friendly dashboard.
+![React 19](https://img.shields.io/badge/React-19-087EA4)
+![TypeScript 7](https://img.shields.io/badge/TypeScript-7-3178C6)
+![Spring Boot 4](https://img.shields.io/badge/Spring%20Boot-4-3F8624)
+![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-336791)
+[![MIT License](https://img.shields.io/badge/License-MIT-65758B)](LICENSE)
 
-## Project Status
+FinTrack is a personal finance manager in development. It is designed to bring income, expenses, budgets, and savings goals into one view. Phase 1 is complete with a verified local development stack and documented product designs.
 
-🚧 Currently under active development.
+## Current functionality
 
-## Planned Features
+- Responsive React welcome screen, Tailwind design tokens, and validated public frontend settings.
+- Spring Boot backend with a public health endpoint, local-only Swagger and OpenAPI, configuration profiles, CORS, and CSRF protection.
+- A PostgreSQL Compose service with loopback binding and persistent storage. The backend connects through HikariCP and Flyway has initialized its migration history.
+- Standard H2-based backend tests and a separately activated real PostgreSQL smoke test.
 
-- User registration and secure authentication
-- Income and expense tracking
-- Bank and cash account management
-- Custom transaction categories
-- Monthly budget management
-- Savings goal tracking
-- Interactive financial dashboard
-- Financial analytics and visualizations
-- CSV and PDF report generation
-- Light and dark mode
-- Responsive user interface
+Planned features include registration and login, accounts and categories, income and expense tracking, monthly budgets, savings goals, an interactive dashboard, analytics, and CSV and PDF reporting. The [planned API](docs/api-documentation.md) and [data model](docs/database-design.md) show the intended contracts.
 
-## Technology Stack
+## Stack and architecture
 
-### Frontend
-- React
-- TypeScript
-- Vite
-- Tailwind CSS
-- Recharts
-- Axios
+| Tier | Technology |
+| --- | --- |
+| Frontend | React 19.3.1, TypeScript 7.0.2, Vite 8.4.1, Tailwind CSS 4.3.5 |
+| Backend | Java 21, Spring Boot 4.2.0, Spring Security, Spring Data JPA, Maven Wrapper 3.10.2 |
+| Data | PostgreSQL 17.12, HikariCP, Flyway |
+| Local development and tests | Docker Compose for PostgreSQL, JUnit and H2 for standard backend tests, and Failsafe for the PostgreSQL smoke test |
 
-### Backend
-- Java
-- Spring Boot
-- Spring Security
-- Spring Data JPA
-- JWT Authentication
-- Maven
+React and Spring Boot run on the host. Spring Boot uses JDBC to connect to a loopback-published PostgreSQL service in Docker. The planned REST interface between the frontend and backend is `/api/v1`. [Architecture and diagrams](docs/architecture.md)
 
-### Database
-- PostgreSQL
-- Flyway
+```text
+fintrack-personal-finance-manager/
+├── frontend/           React application
+├── backend/            Spring Boot application and Maven Wrapper
+├── docs/               Setup guides and planned designs
+├── docker-compose.yml  Local PostgreSQL service
+└── .env.example        Backend and Compose configuration template
+```
 
-### DevOps and Testing
-- Docker
-- Docker Compose
-- GitHub Actions
-- JUnit
-- Mockito
-- Postman
+## Quick start
 
-## System Architecture
+Install Git, JDK 21, Node.js 24 with npm, and Docker Desktop with a Linux engine. The verified setup used Java 21.0.13.1, Node.js 24.11.1, npm 11.7.0, Docker Engine 29.9.3, and Compose 5.7.1. Set `JAVA_HOME` to JDK 21 before running the wrapper.
 
-FinTrack follows a three-tier architecture consisting of a React frontend, Spring Boot REST API, and PostgreSQL database.
+```powershell
+git clone https://github.com/sanudathejan/fintrack-personal-finance-manager.git
+Set-Location fintrack-personal-finance-manager
+```
 
-## Project Objectives
+1. Follow the [database guide](docs/docker-database-setup.md) to create the ignored root `.env` with a random database password if it is absent. Copy `frontend/.env.example` to `frontend/.env.local` only if you need overrides and the destination does not exist.
+2. The verified developer configuration uses `DB_PORT=5433` and `DB_URL=jdbc:postgresql://localhost:5433/fintrack` because another PostgreSQL process occupies `5432`. The tracked example uses `5432`. Choose a free port and keep the JDBC URL in sync with the mapping.
+3. From the root, run the following and wait for `fintrack-db` to report healthy.
 
-- Simplify personal financial management.
-- Provide meaningful insights into spending habits.
-- Encourage effective budgeting and saving.
-- Demonstrate modern full-stack software engineering practices.
+   ```powershell
+   docker compose config --quiet
+   docker compose up -d postgres
+   docker compose ps
+   ```
 
-## Author
+4. Start the backend with the `local` profile using the [root env-file launcher](docs/docker-database-setup.md#run-the-backend-and-integration-test). If you already supplied backend variables to your PowerShell or IDE run configuration, run `.\mvnw.cmd spring-boot:run` from `backend/`. Compose reads the root `.env` for interpolation. Spring Boot receives its values through the backend process environment.
+5. In a separate terminal, run the frontend.
 
-**Sanuda Thejan**
+   ```powershell
+   Set-Location frontend
+   npm.cmd ci
+   npm.cmd run dev
+   ```
 
-- GitHub: https://github.com/sanudathejan
-- Portfolio: https://sanudathejan.online
+| Local address | Purpose |
+| --- | --- |
+| [Frontend](http://localhost:5173) | Vite dev server |
+| [Backend health](http://localhost:8080/actuator/health) | Public backend readiness check |
+| [Swagger UI](http://localhost:8080/swagger-ui/index.html) | Interactive documentation with the explicit `local` profile |
+| [OpenAPI JSON](http://localhost:8080/v3/api-docs) | Generated backend documentation with the explicit `local` profile |
 
----
+Use `Ctrl+C` to stop each app. Use `docker compose stop postgres` to stop the database and preserve its volume. On macOS or Linux, use `npm` instead of `npm.cmd` and `./mvnw` instead of `.\mvnw.cmd`.
 
-Developed with passion for technology and software engineering.
+## Verification
+
+| From | Command |
+| --- | --- |
+| `frontend/` | `npm.cmd run lint` and `npm.cmd run build` |
+| `backend/` | `.\mvnw.cmd clean test` and `.\mvnw.cmd clean package` |
+| `backend/` with a healthy PostgreSQL service and backend environment supplied | `.\mvnw.cmd -Ppostgres-integration verify` |
+
+The standard Maven suite runs 16 tests without Docker. The PostgreSQL profile adds a real JDBC, Flyway, and health smoke test. For the npm certificate workaround, port conflicts, or connection troubleshooting, see the [development guide](docs/development-guide.md).
+
+## Documentation and roadmap
+
+| Guide | Contents |
+| --- | --- |
+| [Development guide](docs/development-guide.md) | Prerequisites, setup, conventions, and troubleshooting |
+| [Environment configuration](docs/environment-configuration.md) and [Docker database setup](docs/docker-database-setup.md) | Variables, profiles, database startup, and opt-in test commands |
+| [Architecture](docs/architecture.md) and [security](docs/security.md) | Current system boundaries and planned application design |
+| [Database design](docs/database-design.md) and [API documentation](docs/api-documentation.md) | Proposed relational model, ownership constraints, and REST contracts |
+| [Testing strategy](docs/testing-strategy.md) | Existing verification and planned test coverage |
+| [Frontend dependencies](docs/frontend-dependencies.md) and [backend dependencies](docs/backend-dependencies.md) | Library roles and dependency management |
+| [Roadmap](docs/roadmap.md) and [contribution guide](CONTRIBUTING.md) | Phase milestones and contribution workflow |
+
+Phase 1 covers initialization. The next phase starts with the PostgreSQL schema, Flyway application migrations, and repository development. Authentication and financial features come in subsequent phases.
+
+## Author and license
+
+**Sanuda Thejan** · [GitHub](https://github.com/sanudathejan) · [Portfolio](https://sanudathejan.online)
+
+FinTrack is available under the [MIT License](LICENSE).

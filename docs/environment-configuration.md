@@ -13,6 +13,8 @@ if (-not (Test-Path -LiteralPath 'frontend/.env.local')) {
 
 Docker Compose reads the repository-root `.env` file for interpolation. Spring Boot does not automatically load it, so pass backend values through the process environment. See the [local PostgreSQL setup](docker-database-setup.md) for service startup and a Node-based environment loader. Vite reads environment files from `frontend/` when it starts. Restart Vite or rebuild the bundle after changing its settings.
 
+The tracked example uses PostgreSQL port `5432`. The verified developer configuration uses `5433` and `jdbc:postgresql://localhost:5433/fintrack` because another local process owns `5432`. Keep the existing ignored file and choose a free port when provisioning on a different machine.
+
 ## Backend and Compose variables
 
 | Variable | Required and default behavior |

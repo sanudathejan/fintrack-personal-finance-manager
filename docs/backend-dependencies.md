@@ -2,6 +2,8 @@
 
 The Maven Wrapper builds the backend with Java 21 and Spring Boot 4.2.0. Spring Boot manages the versions in this table except for JJWT and Springdoc, which have explicit versions in `backend/pom.xml`.
 
+See [architecture](architecture.md) for current backend responsibilities, [security](security.md) for request protection, and the [testing strategy](testing-strategy.md) for the Maven profiles.
+
 | Dependency | Version | Maven scope | Purpose |
 | --- | --- | --- | --- |
 | `spring-boot-starter-webmvc` | 4.2.0 | Compile | Spring MVC and the embedded HTTP server. |
