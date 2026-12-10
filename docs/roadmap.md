@@ -5,7 +5,7 @@ The task ranges organize development milestones. Scope and acceptance criteria g
 | Phase | Tasks | Status | Milestone acceptance criteria |
 | --- | --- | --- | --- |
 | 1. Project Initialization | 01–10 | Completed | A developer can start the frontend, backend, and isolated database, run both Maven suites, and follow accurate project documentation. |
-| 2. Database Development | 11–20 | Planned | Versioned PostgreSQL migrations, entities, and repositories enforce ownership and relational integrity. Clean install and upgrade paths are verified. |
+| 2. Database Development | 11–20 | In progress | Versioned PostgreSQL migrations, entities, and repositories enforce ownership and relational integrity. Clean install and upgrade paths are verified. |
 | 3. Authentication and Security | 21–30 | Planned | Registration, login, and session behavior are documented and tested. Credentials and signing material remain private, and unauthorized access is rejected. |
 | 4. Core Financial Backend | 31–40 | Planned | Owner-scoped accounts, categories, and transactions have validated REST contracts and accurate balance calculations. |
 | 5. Advanced Backend Features | 41–50 | Planned | Budgets, savings goals, contributions, and financial aggregations have verified business rules and consistent error behavior. |
@@ -30,4 +30,10 @@ The task ranges organize development milestones. Scope and acceptance criteria g
 | 09 | PostgreSQL Compose service, Flyway initialization, and integration testing | Completed |
 | 10 | Architecture and development documentation | Completed |
 
-Task 11 begins the database implementation. The [data model](database-design.md) and [API contract](api-documentation.md) are design inputs for future work.
+## Phase 2 task record
+
+| Task | Deliverable | Status |
+| --- | --- | --- |
+| 11 | User entity and first Flyway migration | Completed |
+
+The [data model](database-design.md) identifies the implemented user schema. The remaining entities and the [API contract](api-documentation.md) are design inputs for future work.
