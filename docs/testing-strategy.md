@@ -25,11 +25,11 @@ From `backend/` with JDK 21.
 .\mvnw.cmd clean package
 ```
 
-The standard suite runs 44 JUnit cases. It covers user and account validation and serialization, configuration binding and validation, an isolated H2 datasource, health, disabled documentation by default, local documentation, production profile restrictions, CORS, protected requests, and CSRF. H2 uses a separate in-memory database for each Spring context, Hibernate create/drop, and Flyway disabled. Mockito comes from the Spring Boot test starter. Spring Security tests exercise the real request chain over loopback.
+The standard suite runs 60 JUnit cases. It covers user, account, and category validation and serialization, configuration binding and validation, an isolated H2 datasource, health, disabled documentation by default, local documentation, production profile restrictions, CORS, protected requests, and CSRF. H2 uses a separate in-memory database for each Spring context, Hibernate create/drop, and Flyway disabled. Mockito comes from the Spring Boot test starter. Spring Security tests exercise the real request chain over loopback.
 
 The PostgreSQL smoke test is `PostgreSqlIntegrationIT`. Activate the Maven `postgres-integration` profile to run Failsafe's integration-test and verify goals. The profile fails when it finds no test. Start the existing Compose service and supply its local settings through the process environment first. From `backend/`, run `.\mvnw.cmd -Ppostgres-integration verify`. The [Docker guide](docker-database-setup.md#run-the-backend-and-integration-test) provides the exact command that loads the ignored env file without evaluating it as PowerShell.
 
-The PostgreSQL suite starts Spring Boot with `local`, checks a real JDBC connection and PostgreSQL major version, verifies Flyway V1 and V2 and database health, and checks that the public health response omits internal details. Rollback-only tests verify user and account persistence, ownership, exact balances, UUIDs, timestamps, defaults, and PostgreSQL constraints. Standard Maven builds do not need Docker. The executable JAR excludes H2 and the test profile.
+The PostgreSQL suite starts Spring Boot with `local`, checks a real JDBC connection and PostgreSQL major version, verifies Flyway V1–V3 and database health, and checks that the public health response omits internal details. Rollback-only tests verify user, account, and category persistence, ownership, exact balances, metadata validation, UUIDs, timestamps, defaults, and PostgreSQL constraints. Standard Maven builds do not need Docker. The executable JAR excludes H2 and the test profile.
 
 ### Known test output
 
