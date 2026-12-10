@@ -19,7 +19,7 @@ flowchart LR
 | --- | --- | --- |
 | React and TypeScript | Renders the responsive welcome screen with Tailwind, Lucide, and Inter. Validates public runtime settings from Vite with Zod. | Owns routes, forms, UI state, and presentation. Requests data from the API using the configured base URL. |
 | Spring Boot | Provides the HTTP runtime, public health, local API documentation, Spring Security, profile configuration, and PostgreSQL connectivity. | Owns authentication, input validation, resource authorization, financial calculations, and versioned REST contracts. |
-| PostgreSQL | Persists data on a local Docker volume. Flyway V1–V4 create the `users`, `accounts`, `categories`, and `transactions` tables, which Hibernate validates. | Extends ownership relationships, monetary precision, and integrity to the remaining financial tables. |
+| PostgreSQL | Persists data on a local Docker volume. Flyway V1–V5 create the `users`, `accounts`, `categories`, `transactions`, and `budgets` tables, which Hibernate validates. | Extends ownership relationships, monetary precision, and integrity to the savings tables. |
 
 Vite exposes public settings through `import.meta.env`. `frontend/src/config/env.ts` validates application name, API base URL, and currency. The development API URL defaults to `http://localhost:8080/api/v1`. The production frontend defaults to same-origin `/api/v1`. Backend credentials and signing material belong in the backend process environment.
 
@@ -105,6 +105,6 @@ The local diagram uses the verified developer-machine mapping. Other developers 
 ## Decisions and future deployment
 
 - Keep a modular Spring Boot application and a relational database for the initial product. Explicit application boundaries and database transactions fit the current scope without introducing separate network services.
-- Use Flyway for versioned PostgreSQL changes and Hibernate validation for local and production. V1–V4 establish the user, account, category, and transaction schemas. H2 remains useful for fast smoke tests, with PostgreSQL checks covering engine behavior.
+- Use Flyway for versioned PostgreSQL changes and Hibernate validation for local and production. V1–V5 establish the user, account, category, transaction, and budget schemas. H2 remains useful for fast smoke tests, with PostgreSQL checks covering engine behavior.
 - Separate business dates from audit instants. Use PostgreSQL fixed-precision values and Java `BigDecimal` for financial calculations. [Planned data model](database-design.md)
 - Deployment is planned. One candidate is a static frontend and Spring Boot behind a TLS-enabled ingress, preferably on one origin, with a private PostgreSQL service. Deployment ownership, secrets, observability, backups, and recovery will be finalized before release. [Roadmap](roadmap.md)
