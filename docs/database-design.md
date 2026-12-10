@@ -1,6 +1,6 @@
-# Planned PostgreSQL data model
+# PostgreSQL data model
 
-The model below is proposed for database development beginning in Task 11. The verified local PostgreSQL database contains only Flyway's `flyway_schema_history` table. This design introduces no application tables or migrations.
+Flyway migration [V1](../backend/src/main/resources/db/migration/V1__create_users_table.sql) creates `users`, the first application table. The local PostgreSQL schema contains `users` and Flyway's `flyway_schema_history`. The six remaining application tables and the relationships shown below are planned.
 
 ## Shared conventions
 
@@ -9,7 +9,7 @@ The model below is proposed for database development beginning in Task 11. The v
 - Columns are required unless stated otherwise. Types such as `INCOME` and `EXPENSE` use text columns with named check constraints and corresponding Java enums.
 - LKR is the initial default and MVP ledger currency. Every amount within a user's ledger uses that currency. Currency conversion and multi-currency aggregation are deferred.
 
-## Relationships
+## Planned relationships
 
 ```mermaid
 erDiagram
@@ -24,17 +24,19 @@ erDiagram
     SAVINGS_GOALS ||--o{ SAVINGS_CONTRIBUTIONS : receives
 ```
 
-## Users
+## Users (implemented)
 
-| Field | Type | Proposed rules |
+| Field | Type | Implemented rules |
 | --- | --- | --- |
-| `id` | `UUID` | Primary key. |
-| `full_name` | `VARCHAR(120)` | Trim and require a non-empty name. |
-| `email` | `VARCHAR(254)` | Store trimmed, lowercase email as the application identity. Validate the address and enforce uniqueness on the normalized value with a database unique constraint and canonical-form check. |
-| `password_hash` | `TEXT` | Store only the BCrypt hash. Exclude from API responses and logs. |
-| `currency` | `CHAR(3)` | Default `LKR`. MVP validation accepts `LKR` only. |
-| `theme` | `VARCHAR(12)` | Default `SYSTEM`. Allowed values are `LIGHT`, `DARK`, and `SYSTEM`. |
-| `created_at` | `TIMESTAMPTZ` | Creation timestamp. |
+| `id` | `UUID` | Primary key. JPA generates the identifier when persisting the entity. |
+| `full_name` | `VARCHAR(100)` | Java strips edge whitespace. Both layers reject blank names. |
+| `email` | `VARCHAR(254)` | Java strips edge whitespace, lowercases with `Locale.ROOT`, and validates email format. PostgreSQL requires non-empty lowercase text with no edge whitespace and enforces uniqueness on that canonical value. |
+| `password_hash` | `VARCHAR(255)` | Required, nonblank, previously encoded hash. The entity excludes it from JSON and its string representation. BCrypt encoding and DTOs belong to the authentication phase. |
+| `currency` | `VARCHAR(3)` | Defaults to `LKR` and accepts three ASCII uppercase letters. Ledger currency policy belongs to financial feature work. |
+| `theme` | `VARCHAR(10)` | Defaults to `SYSTEM`. Java and PostgreSQL use the string values `LIGHT`, `DARK`, and `SYSTEM`. |
+| `created_at` | `TIMESTAMPTZ` | Uses the database creation time. Hibernate reads it as a Java `Instant` and excludes the column from normal entity updates. |
+
+The canonical email check and named `uq_users_email` unique constraint enforce normalized uniqueness for accepted rows. Direct SQL writers must supply canonical email text. PostgreSQL provides the index through the unique constraint. Apply subsequent schema changes through new Flyway migrations so V1's checksum stays stable.
 
 ## Accounts
 
