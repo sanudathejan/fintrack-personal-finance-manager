@@ -35,5 +35,6 @@ The task ranges organize development milestones. Scope and acceptance criteria g
 | Task | Deliverable | Status |
 | --- | --- | --- |
 | 11 | User entity and first Flyway migration | Completed |
+| 12 | Account entity and Flyway V2 | Completed |
 
-The [data model](database-design.md) identifies the implemented user schema. The remaining entities and the [API contract](api-documentation.md) are design inputs for future work.
+The [data model](database-design.md) identifies the implemented user and account schemas. The remaining entities and the [API contract](api-documentation.md) are design inputs for future work.
