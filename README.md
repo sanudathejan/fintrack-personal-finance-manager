@@ -84,7 +84,7 @@ Use `Ctrl+C` to stop each app. Use `docker compose stop postgres` to stop the da
 | `backend/` | `.\mvnw.cmd clean test` and `.\mvnw.cmd clean package` |
 | `backend/` with a healthy PostgreSQL service and backend environment supplied | `.\mvnw.cmd -Ppostgres-integration verify` |
 
-The standard Maven suite runs 60 tests without Docker. The PostgreSQL profile checks JDBC, Flyway, health, and user, account, and category persistence against the local database. For the npm certificate workaround, port conflicts, or connection troubleshooting, see the [development guide](docs/development-guide.md).
+The standard Maven suite runs 75 tests without Docker. The PostgreSQL profile checks JDBC, Flyway, health, and user, account, category, and transaction persistence against the local database. For the npm certificate workaround, port conflicts, or connection troubleshooting, see the [development guide](docs/development-guide.md).
 
 ## Documentation and roadmap
 
