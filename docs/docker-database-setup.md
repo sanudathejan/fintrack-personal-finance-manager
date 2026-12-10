@@ -60,7 +60,7 @@ Run the opt-in PostgreSQL smoke test with the same configuration. Maven Failsafe
 node --env-file=.env -e "const {spawnSync}=require('node:child_process'); const run=spawnSync('cmd.exe',['/d','/c','.\\mvnw.cmd','-Ppostgres-integration','verify'],{cwd:'backend',stdio:'inherit'}); process.exit(run.status??1)"
 ```
 
-Flyway 12.11.0 uses the PostgreSQL database module to initialize and validate migration history. V1 creates `users`, V2 creates `accounts`, V3 creates `categories`, and V4 creates `transactions`. Hibernate validates schemas and leaves schema changes to Flyway. [Flyway PostgreSQL support](https://documentation.red-gate.com/flyway/reference/database-driver-reference/postgresql-database)
+Flyway 12.11.0 uses the PostgreSQL database module to initialize and validate migration history. V1 creates `users`, V2 creates `accounts`, V3 creates `categories`, V4 creates `transactions`, and V5 creates `budgets`. Hibernate validates schemas and leaves schema changes to Flyway. [Flyway PostgreSQL support](https://documentation.red-gate.com/flyway/reference/database-driver-reference/postgresql-database)
 
 ## Troubleshooting
 
