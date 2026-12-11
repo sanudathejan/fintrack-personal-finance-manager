@@ -106,5 +106,6 @@ The local diagram uses the verified developer-machine mapping. Other developers 
 
 - Keep a modular Spring Boot application and a relational database for the initial product. Explicit application boundaries and database transactions fit the current scope without introducing separate network services.
 - Use Flyway for versioned PostgreSQL changes and Hibernate validation for local and production. V1–V7 establish the user, account, category, transaction, budget, savings goal, and savings contribution schemas. H2 remains useful for fast smoke tests, with PostgreSQL checks covering engine behavior.
+- Persist domain enum names as stable strings. PostgreSQL constrains allowed values and links category type to transactions and budgets. [Domain enumerations](domain-enumerations.md)
 - Separate business dates from audit instants. Use PostgreSQL fixed-precision values and Java `BigDecimal` for financial calculations. [Planned data model](database-design.md)
 - Deployment is planned. One candidate is a static frontend and Spring Boot behind a TLS-enabled ingress, preferably on one origin, with a private PostgreSQL service. Deployment ownership, secrets, observability, backups, and recovery will be finalized before release. [Roadmap](roadmap.md)
