@@ -19,6 +19,8 @@ Browser token storage and transmission remain design decisions for authenticatio
 
 Every data operation will authorize the authenticated owner. Scope list and detail queries through the principal, reject cross-user relationships, and return a consistent response when a resource is outside the caller's scope. PostgreSQL enforces owner and category type consistency for transactions and requires budgets to reference an expense category owned by the same user. Validate DTO fields and business constraints server-side. Use parameterized repository queries and allowlists for dynamic sort keys. [Ownership constraints](database-design.md#ownership-retention-and-indexes)
 
+For savings contributions, the foreign key establishes that the goal exists. Future contribution operations must join through the goal and enforce `savings_goals.user_id` against the authenticated caller. [Savings contribution ownership](database-design.md#savings-contributions)
+
 ## Production and data protection requirements
 
 - Terminate public traffic over HTTPS. Provision PostgreSQL on a private network with separately managed least-privilege roles. Split application and migration permissions as appropriate. The Docker image's elevated bootstrap role is for local development.
