@@ -84,7 +84,7 @@ Use `Ctrl+C` to stop each app. Use `docker compose stop postgres` to stop the da
 | `backend/` | `.\mvnw.cmd clean test` and `.\mvnw.cmd clean package` |
 | `backend/` with a healthy PostgreSQL service and backend environment supplied | `.\mvnw.cmd -Ppostgres-integration verify` |
 
-The standard Maven suite runs 130 tests without Docker. The PostgreSQL profile checks JDBC, Flyway, health, and persistence for all seven core tables against the local database. For the npm certificate workaround, port conflicts, or connection troubleshooting, see the [development guide](docs/development-guide.md).
+The standard Maven suite runs 132 tests without Docker. The PostgreSQL profile checks JDBC, Flyway, health, and queries for all seven core tables against the local database. For the npm certificate workaround, port conflicts, or connection troubleshooting, see the [development guide](docs/development-guide.md).
 
 ## Documentation and roadmap
 
@@ -94,12 +94,13 @@ The standard Maven suite runs 130 tests without Docker. The PostgreSQL profile c
 | [Environment configuration](docs/environment-configuration.md) and [Docker database setup](docs/docker-database-setup.md) | Variables, profiles, database startup, and opt-in test commands |
 | [Architecture](docs/architecture.md) and [security](docs/security.md) | Current system boundaries and planned application design |
 | [Database design](docs/database-design.md) and [domain enumerations](docs/domain-enumerations.md) | Implemented schema, ownership constraints, and persisted enum values |
+| [Repository layer](docs/repository-layer.md) | Implemented owner-scoped queries, pagination, and monetary aggregates |
 | [API documentation](docs/api-documentation.md) | Operational endpoints and planned REST contracts |
 | [Testing strategy](docs/testing-strategy.md) | Existing verification and planned test coverage |
 | [Frontend dependencies](docs/frontend-dependencies.md) and [backend dependencies](docs/backend-dependencies.md) | Library roles and dependency management |
 | [Roadmap](docs/roadmap.md) and [contribution guide](CONTRIBUTING.md) | Phase milestones and contribution workflow |
 
-Phase 2 has implemented the PostgreSQL schema and verified the domain enum contract. Repository development and database optimization remain planned, followed by authentication and financial features.
+Phase 2 has implemented the PostgreSQL schema, verified the domain enum contract, and added the Spring Data JPA repositories. Database optimization remains planned, followed by authentication and financial features.
 
 ## Author and license
 
