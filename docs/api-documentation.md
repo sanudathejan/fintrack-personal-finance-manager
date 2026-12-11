@@ -14,6 +14,8 @@ The current OpenAPI document describes the running backend. The endpoints below 
 
 The planned API will use canonical uppercase enum strings and reject unsupported values. Optional preference defaults apply when a value is omitted on creation. [Domain enumeration conventions](domain-enumerations.md#planned-api-and-presentation)
 
+Future services will derive the owner from the authenticated caller and invoke the owner-scoped repository methods. Controllers will expose DTOs through the planned API. [Repository layer](repository-layer.md)
+
 ## Planned endpoint catalog
 
 Prefix every path in this section with `/api/v1`. Registration and login are planned public entry points. The remaining endpoints require an authenticated principal. Status codes below describe successful requests unless noted.
