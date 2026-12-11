@@ -25,15 +25,15 @@ From `backend/` with JDK 21.
 .\mvnw.cmd clean package
 ```
 
-The standard suite runs 110 JUnit cases. It covers user, account, category, transaction, budget, and savings goal validation and serialization, configuration binding and validation, an isolated H2 datasource, health, disabled documentation by default, local documentation, production profile restrictions, CORS, protected requests, and CSRF. H2 uses a separate in-memory database for each Spring context, Hibernate create/drop, and Flyway disabled. Mockito comes from the Spring Boot test starter. Spring Security tests exercise the real request chain over loopback.
+The standard suite runs 121 JUnit cases. It covers entity validation and serialization for all seven core tables, configuration binding and validation, an isolated H2 datasource, health, disabled documentation by default, local documentation, production profile restrictions, CORS, protected requests, and CSRF. H2 uses a separate in-memory database for each Spring context, Hibernate create/drop, and Flyway disabled. Mockito comes from the Spring Boot test starter. Spring Security tests exercise the real request chain over loopback.
 
 The PostgreSQL smoke test is `PostgreSqlIntegrationIT`. Activate the Maven `postgres-integration` profile to run Failsafe's integration-test and verify goals. The profile fails when it finds no test. Start the existing Compose service and supply its local settings through the process environment first. From `backend/`, run `.\mvnw.cmd -Ppostgres-integration verify`. The [Docker guide](docker-database-setup.md#run-the-backend-and-integration-test) provides the exact command that loads the ignored env file without evaluating it as PowerShell.
 
-The PostgreSQL suite runs 103 integration tests. It starts Spring Boot with `local`, checks a real JDBC connection and PostgreSQL major version, verifies Flyway V1–V6 and database health, and checks that the public health response omits internal details. Rollback-only tests cover user, account, category, transaction, budget, and savings goal persistence. Budget coverage includes same-owner expense categories, canonical months, monthly uniqueness, and overspending. Savings goal coverage includes restrictive ownership, exact targets, calendar deadlines, database-generated timestamps, and preservation of existing ledger records. Standard Maven builds do not need Docker. The executable JAR excludes H2 and the test profile.
+The PostgreSQL suite runs 118 integration tests. It starts Spring Boot with `local`, checks a real JDBC connection and PostgreSQL major version, verifies Flyway V1–V7 and database health, and checks that the public health response omits internal details. Rollback-only tests cover persistence for all seven core tables. Savings contribution coverage includes restrictive foreign keys, goal ownership, duplicate dates and amounts, exact aggregation in SQL, above-target contributions, and preservation of goal and ledger records. Standard Maven builds do not need Docker. The executable JAR excludes H2 and the test profile.
 
 ### Known test output
 
-Mockito's dynamic agent attachment warning on Java 21 and Maven's Windows cross-drive classpath diagnostic recurred during Task 16. Both suites passed, and the earlier Surefire fork-shutdown warning did not recur. Use Maven's exit status and test reports to check the outcome of a run.
+Mockito's dynamic agent attachment warning on Java 21 and Maven's Windows cross-drive classpath diagnostic recurred during Task 17. Both suites passed, and the earlier Surefire fork-shutdown warning did not recur. Use Maven's exit status and test reports to check the outcome of a run.
 
 ## Planned coverage
 
