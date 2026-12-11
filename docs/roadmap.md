@@ -42,5 +42,6 @@ The task ranges organize development milestones. Scope and acceptance criteria g
 | 16 | Savings goal entity and Flyway V6 | Completed |
 | 17 | Savings contribution entity and Flyway V7 | Completed |
 | 18 | Domain enumeration audit and contract verification | Completed |
+| 19 | Spring Data JPA repositories and PostgreSQL query verification | Completed |
 
-All seven core tables are implemented, and the enum contract is verified. Phase 2 remains in progress with repository development in Task 19 and database optimization in Task 20. [Data model](database-design.md) and [domain enumerations](domain-enumerations.md)
+All seven core tables and repositories are implemented, and the enum contract is verified. Phase 2 remains in progress with database optimization in Task 20. [Data model](database-design.md) · [Repository layer](repository-layer.md)
