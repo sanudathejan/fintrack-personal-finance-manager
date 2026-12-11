@@ -19,7 +19,7 @@ Browser token storage and transmission remain design decisions for authenticatio
 
 Every data operation will authorize the authenticated owner. Scope list and detail queries through the principal, reject cross-user relationships, and return a consistent response when a resource is outside the caller's scope. PostgreSQL enforces owner and category type consistency for transactions and requires budgets to reference an expense category owned by the same user. Validate DTO fields and business constraints server-side. Use parameterized repository queries and allowlists for dynamic sort keys. [Ownership constraints](database-design.md#ownership-retention-and-indexes)
 
-Repositories scope financial reads by owner, including savings contributions through `savings_goals.user_id`. Future services must derive the owner from the authenticated caller and verify ownership before mutations. Inherited operations such as `findById`, `findAll`, and `deleteById` are unscoped. [Repository authorization conventions](repository-layer.md#lookup-and-authorization)
+Repositories scope financial reads by owner, including savings contributions through `savings_goals.user_id`. Future services must derive the owner from the authenticated caller and verify ownership before mutations. Inherited operations such as `findById`, `findAll`, `save`, and `deleteById` are unscoped. [Repository authorization conventions](repository-layer.md#lookup-and-authorization) · [Ownership mutation audit](database-integrity.md#ownership-mutation-limits)
 
 ## Production and data protection requirements
 
