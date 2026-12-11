@@ -95,12 +95,13 @@ The standard Maven suite runs 132 tests without Docker. The PostgreSQL profile c
 | [Architecture](docs/architecture.md) and [security](docs/security.md) | Current system boundaries and planned application design |
 | [Database design](docs/database-design.md) and [domain enumerations](docs/domain-enumerations.md) | Implemented schema, ownership constraints, and persisted enum values |
 | [Repository layer](docs/repository-layer.md) | Implemented owner-scoped queries, pagination, and monetary aggregates |
+| [Database performance](docs/database-performance.md) and [integrity](docs/database-integrity.md) | Index inventory, measured query plans, and ownership controls |
 | [API documentation](docs/api-documentation.md) | Operational endpoints and planned REST contracts |
 | [Testing strategy](docs/testing-strategy.md) | Existing verification and planned test coverage |
 | [Frontend dependencies](docs/frontend-dependencies.md) and [backend dependencies](docs/backend-dependencies.md) | Library roles and dependency management |
 | [Roadmap](docs/roadmap.md) and [contribution guide](CONTRIBUTING.md) | Phase milestones and contribution workflow |
 
-Phase 2 has implemented the PostgreSQL schema, verified the domain enum contract, and added the Spring Data JPA repositories. Database optimization remains planned, followed by authentication and financial features.
+Phase 2 delivers the seven PostgreSQL tables, JPA entities and repositories, the three domain enums, and the verified index and ownership design. Authentication, application services, and financial REST APIs remain planned.
 
 ## Author and license
 
