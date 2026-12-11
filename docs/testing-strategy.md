@@ -29,11 +29,11 @@ The standard suite runs 132 JUnit cases. It covers entity validation and seriali
 
 The PostgreSQL smoke test is `PostgreSqlIntegrationIT`. Activate the Maven `postgres-integration` profile to run Failsafe's integration-test and verify goals. The profile fails when it finds no test. Start the existing Compose service and supply its local settings through the process environment first. From `backend/`, run `.\mvnw.cmd -Ppostgres-integration verify`. The [Docker guide](docker-database-setup.md#run-the-backend-and-integration-test) provides the exact command that loads the ignored env file without evaluating it as PowerShell.
 
-The PostgreSQL suite runs 149 integration tests. It starts Spring Boot with `local`, checks a real JDBC connection and PostgreSQL major version, verifies Flyway V1–V7 and database health, and checks that the public health response omits internal details. Rollback-only repository tests verify owner isolation, nested contribution ownership, page totals, ordered histories, date boundaries, and exact monetary totals. The persistence suite covers database constraints and enum values across all seven tables. Standard Maven builds do not need Docker. The executable JAR excludes H2 and the test profile.
+The PostgreSQL suite runs 155 integration tests. It starts Spring Boot with `local`, checks a real JDBC connection and PostgreSQL major version, verifies Flyway V1–V8 and database health, and checks that the public health response omits internal details. Rollback-only repository tests verify owner isolation, nested contribution ownership, page totals, ordered histories, date boundaries, and exact monetary totals. The database integrity tests check index keys and ordering, monetary and date column definitions, and rejection of ownership changes that would break existing references. Query plans are measured separately in an isolated database. Standard Maven builds do not need Docker. The executable JAR excludes H2 and the test profile. [Database integrity](database-integrity.md) · [Performance benchmark](database-performance.md#benchmark)
 
 ### Known test output
 
-Mockito's dynamic agent attachment warning on Java 21 and Maven's Windows cross-drive classpath diagnostic recurred during Task 19. Both suites passed, and the earlier Surefire fork-shutdown warning did not recur. Use Maven's exit status and test reports to check the outcome of a run.
+Mockito's dynamic agent attachment warning on Java 21 and Maven's Windows cross-drive classpath diagnostic recurred during Task 20. Both suites passed, and the earlier Surefire fork-shutdown warning did not recur. Use Maven's exit status and test reports to check the outcome of a run.
 
 ## Planned coverage
 
