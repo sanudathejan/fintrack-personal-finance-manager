@@ -1,6 +1,6 @@
 # PostgreSQL data model
 
-Flyway V1–V7 create the seven core tables `users`, `accounts`, `categories`, `transactions`, `budgets`, `savings_goals`, and `savings_contributions`. Flyway records their migration history separately in `flyway_schema_history`. Repositories, services, controllers, and frontend workflows remain planned. [Flyway migrations](../backend/src/main/resources/db/migration)
+Flyway V1–V7 create the seven core tables `users`, `accounts`, `categories`, `transactions`, `budgets`, `savings_goals`, and `savings_contributions`. Flyway records their migration history separately in `flyway_schema_history`. Spring Data JPA repositories provide data access. Financial services, controllers, and frontend workflows remain planned. [Flyway migrations](../backend/src/main/resources/db/migration) · [Repository layer](repository-layer.md)
 
 ## Shared conventions
 
@@ -131,7 +131,7 @@ V6 indexes `(user_id, created_at DESC, id DESC)` for owner lookups and newest-fi
 | `amount` | `NUMERIC(19,2)` | Positive amount in the owner's ledger currency. PostgreSQL rejects zero, negative amounts, and `NaN`. Java rejects more than 17 integer digits or two fractional digits before persistence. Direct SQL assignment may round fractional digits. |
 | `contribution_date` | `DATE` | Required business date represented as `LocalDate`. Historical and leap-day dates retain their exact calendar values, including dates after the goal's deadline. |
 
-V7 allows multiple contributions per goal, including identical amounts on the same date. Contributions may exceed the target. A contribution derives its owner through `goal_id → savings_goals.user_id`. The foreign key guarantees an existing goal. Future repositories and services must authorize reads and changes through that goal's owner and scope new contributions to goals belonging to the authenticated caller. [Flyway V7](../backend/src/main/resources/db/migration/V7__create_savings_contributions_table.sql)
+V7 allows multiple contributions per goal, including identical amounts on the same date. Contributions may exceed the target. A contribution derives its owner through `goal_id → savings_goals.user_id`. The foreign key guarantees an existing goal. The contribution repository scopes queries through that goal's owner. Future services must authorize reads and changes and scope new contributions to goals belonging to the authenticated caller. [Flyway V7](../backend/src/main/resources/db/migration/V7__create_savings_contributions_table.sql) · [Repository layer](repository-layer.md)
 
 ## Ownership, retention, and indexes
 
