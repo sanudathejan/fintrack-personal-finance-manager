@@ -6,7 +6,7 @@ Flyway V1–V7 create the seven core tables `users`, `accounts`, `categories`, `
 
 - All entities have a `UUID` primary key. Java uses `UUID` for IDs and `BigDecimal` for money. Monetary columns use `NUMERIC(19,2)`. Validate scale and range before persistence so PostgreSQL rounding cannot silently alter submitted values.
 - Business dates use PostgreSQL `DATE` and Java `LocalDate`. Audit values use `TIMESTAMPTZ` and Java `Instant`, with `created_at` defaulting to the database's current time.
-- Columns are required unless stated otherwise. Types such as `INCOME` and `EXPENSE` use text columns with named check constraints and corresponding Java enums.
+- Columns are required unless stated otherwise. Types such as `INCOME` and `EXPENSE` use text columns with named check constraints and corresponding Java enums. [Domain enumerations](domain-enumerations.md)
 - LKR is the initial default and MVP ledger currency. Every amount within a user's ledger uses that currency. Currency conversion and multi-currency aggregation are deferred.
 
 ## Data model relationships
