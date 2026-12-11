@@ -1,6 +1,6 @@
 # PostgreSQL data model
 
-Flyway V1–V7 create the seven core tables `users`, `accounts`, `categories`, `transactions`, `budgets`, `savings_goals`, and `savings_contributions`. Flyway records their migration history separately in `flyway_schema_history`. Spring Data JPA repositories provide data access. Financial services, controllers, and frontend workflows remain planned. [Flyway migrations](../backend/src/main/resources/db/migration) · [Repository layer](repository-layer.md)
+Flyway V1–V7 create the seven core tables `users`, `accounts`, `categories`, `transactions`, `budgets`, `savings_goals`, and `savings_contributions`. V8 adds an index for owner/type/date transaction totals. Flyway records migration history separately in `flyway_schema_history`. Spring Data JPA repositories provide data access. Financial services, controllers, and frontend workflows remain planned. [Flyway migrations](../backend/src/main/resources/db/migration) · [Database integrity](database-integrity.md)
 
 ## Shared conventions
 
@@ -139,12 +139,12 @@ Composite foreign keys prevent cross-user account and category links even if ser
 
 | Table | Supporting indexes beyond primary and unique keys |
 | --- | --- |
-| `transactions` | V4 creates `(user_id, transaction_date DESC, id DESC)` for date-bounded lists, `(user_id, account_id, transaction_date)` for balances and account histories, and `(user_id, category_id, type, transaction_date)` for category totals, budget usage, and category foreign-key checks. |
+| `transactions` | V4 creates `(user_id, transaction_date DESC, id DESC)` for date-bounded lists, `(user_id, account_id, transaction_date)` for balances and account histories, and `(user_id, category_id, type, transaction_date)` for category totals, budget usage, and category foreign-key checks. V8 adds `(user_id, type, transaction_date)` for totals across accounts and categories. |
 | `budgets` | V5 creates `(user_id, month)` for monthly lists across categories. The unique index on `(user_id, category_id, month)` also supports category foreign-key lookups. |
 | `savings_goals` | V6 creates `(user_id, created_at DESC, id DESC)` for owner-scoped lists. |
 | `savings_contributions` | V7 creates `(goal_id, contribution_date DESC, id DESC)` for newest-first history, date filters, goal-based aggregation, and foreign-key lookups. The UUID breaks ties for same-day contributions. |
 
-Account and category owner index coverage comes from their owner-first unique keys. The history index already supports lookups by goal ID. Task 20 will use PostgreSQL query plans to evaluate further aggregation and indexing improvements.
+Account and category owner index coverage comes from their owner-first unique keys. The contribution history index supports lookups by goal ID. Task 20 evaluated index candidates against measured plans and added one transaction index. [Index inventory and measurements](database-performance.md)
 
 ## Financial calculations
 
