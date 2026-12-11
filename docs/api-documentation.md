@@ -12,6 +12,8 @@ These endpoints are outside the planned financial API prefix. The local backend 
 
 The current OpenAPI document describes the running backend. The endpoints below are a proposed contract for future implementation.
 
+The planned API will use canonical uppercase enum strings and reject unsupported values. Optional preference defaults apply when a value is omitted on creation. [Domain enumeration conventions](domain-enumerations.md#planned-api-and-presentation)
+
 ## Planned endpoint catalog
 
 Prefix every path in this section with `/api/v1`. Registration and login are planned public entry points. The remaining endpoints require an authenticated principal. Status codes below describe successful requests unless noted.
