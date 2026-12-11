@@ -18,8 +18,8 @@ flowchart LR
 | Tier | Current responsibilities | Planned responsibilities |
 | --- | --- | --- |
 | React and TypeScript | Renders the responsive welcome screen with Tailwind, Lucide, and Inter. Validates public runtime settings from Vite with Zod. | Owns routes, forms, UI state, and presentation. Requests data from the API using the configured base URL. |
-| Spring Boot | Provides the HTTP runtime, public health, local API documentation, Spring Security, profile configuration, and PostgreSQL connectivity. | Owns authentication, input validation, resource authorization, financial calculations, and versioned REST contracts. |
-| PostgreSQL | Persists data on a local Docker volume. Flyway V1–V7 create all seven core application tables, which Hibernate validates. | Supports the planned owner-scoped repositories and financial services. |
+| Spring Boot | Provides the HTTP runtime, public health, local API documentation, Spring Security, profile configuration, and Spring Data JPA repositories. | Owns authentication, input validation, resource authorization, financial calculations, and versioned REST contracts. |
+| PostgreSQL | Persists data on a local Docker volume. Flyway V1–V7 create all seven core application tables, which Hibernate validates and the repositories use. | Supports future financial services and workload-driven index optimization. |
 
 Vite exposes public settings through `import.meta.env`. `frontend/src/config/env.ts` validates application name, API base URL, and currency. The development API URL defaults to `http://localhost:8080/api/v1`. The production frontend defaults to same-origin `/api/v1`. Backend credentials and signing material belong in the backend process environment.
 
@@ -32,14 +32,14 @@ Vite exposes public settings through `import.meta.env`. `frontend/src/config/env
 
 [Environment settings](environment-configuration.md) documents defaults and profile activation. [Security](security.md) explains the filter chain, CORS, and CSRF. The only public application endpoint in the default security policy is `GET /actuator/health`. Local documentation has its own explicit exceptions.
 
-## Planned backend layers
+## Backend layers
 
 ```mermaid
 flowchart TD
-    Http["Spring MVC controller"]
-    Dto["Request and response DTOs"]
-    Service["Application service"]
-    Repo["Spring Data JPA repository"]
+    Http["Financial REST controller (planned)"]
+    Dto["Request and response DTOs (planned)"]
+    Service["Application service (planned)"]
+    Repo["Spring Data JPA repository (implemented)"]
     Entity["JPA entities and constraints"]
     Db[("PostgreSQL")]
     Errors["Controller advice and stable error responses"]
@@ -53,7 +53,7 @@ flowchart TD
 
 - Controllers bind HTTP input to DTOs, apply Jakarta Bean Validation, and map results to HTTP responses. Entities stay behind the API boundary.
 - Services apply business rules, check ownership from the authenticated principal, coordinate repositories, and define transaction boundaries for related writes.
-- Repositories use parameterized queries keyed by owner and resource ID. PostgreSQL constraints backstop service validation. Aggregation queries use bounded inputs and projections.
+- Repositories implement owner-scoped lookups, paginated history, and exact monetary sums. PostgreSQL constraints help preserve integrity. Future services will select the repository methods and authorize access from the authenticated identity. [Repository layer](repository-layer.md)
 - A planned `@RestControllerAdvice` will map validation failures, missing resources, and business conflicts to one error contract. Security failures are handled at the filter boundary. Logs may retain a correlation ID while client responses omit internal details. [Planned REST contracts](api-documentation.md)
 
 ## Planned authentication request flow
