@@ -39,5 +39,6 @@ The task ranges organize development milestones. Scope and acceptance criteria g
 | 13 | Category entity, shared transaction type, and Flyway V3 | Completed |
 | 14 | Transaction entity and Flyway V4 | Completed |
 | 15 | Budget entity and Flyway V5 | Completed |
+| 16 | Savings goal entity and Flyway V6 | Completed |
 
-The [data model](database-design.md) identifies the implemented user, account, category, transaction, and budget schemas. Savings goals, savings contributions, and the [API contract](api-documentation.md) are design inputs for future work.
+The [data model](database-design.md) identifies the implemented user, account, category, transaction, budget, and savings goal schemas. Savings contributions and the [API contract](api-documentation.md) are design inputs for future work.
