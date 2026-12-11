@@ -41,10 +41,10 @@ Financial sums return `BigDecimal`. Empty aggregates return numeric zero without
 | --- | --- |
 | Exact email and scoped account or category name checks | Unique email index, `(user_id, lower(name))` for accounts, and `(user_id, type, lower(name))` for categories |
 | Account and category lists and single reads | Owner-first keys support scoping. Name ordering or account type filtering can still require a sort or filtering. |
-| Transaction history and sums | `(user_id, transaction_date DESC, id DESC)` supports the base history order. Existing account/date and category/type/date indexes align with scoped histories and sums. |
+| Transaction history and sums | `(user_id, transaction_date DESC, id DESC)` supports the base history order. Account/date and category/type/date indexes align with scoped histories and sums. V8 adds `(user_id, type, transaction_date)` for owner/type totals across accounts and categories. |
 | Budget month lookups | `(user_id, month)` supports month lists. `(user_id, category_id, month)` supports the specific budget lookup. |
 | Goal and contribution pages | `(user_id, created_at DESC, id DESC)` for goals and `(goal_id, contribution_date DESC, id DESC)` for contributions |
 
-Task 20 will use PostgreSQL query plans to review combined filters and count queries under realistic loads. Candidates include `(user_id, type, transaction_date)` for owner/type totals and `(user_id, account_id, transaction_date DESC, id DESC)` for account-filtered history. Any additions should be justified against the existing indexes and their write cost. This task introduces no migration or index.
+Task 20 measured the history and count queries under custom and generic plans and retained their current implementations. V8 adds the aggregate index supported by the benchmark. The additional account history and ordering candidates were deferred. [Query plans and index decisions](database-performance.md)
 
 The standard H2 suite verifies discovery of all seven repository beans and the canonical email contract. The opt-in PostgreSQL suite executes derived queries and JPQL against the migrated schema with rollback-only fixtures. It checks owner isolation, page totals and ordering, date boundaries, and exact sums beyond the precision of a single amount. Existing integration tests cover database ownership and type constraints. [Testing strategy](testing-strategy.md)
