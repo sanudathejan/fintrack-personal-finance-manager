@@ -40,5 +40,6 @@ The task ranges organize development milestones. Scope and acceptance criteria g
 | 14 | Transaction entity and Flyway V4 | Completed |
 | 15 | Budget entity and Flyway V5 | Completed |
 | 16 | Savings goal entity and Flyway V6 | Completed |
+| 17 | Savings contribution entity and Flyway V7 | Completed |
 
-The [data model](database-design.md) identifies the implemented user, account, category, transaction, budget, and savings goal schemas. Savings contributions and the [API contract](api-documentation.md) are design inputs for future work.
+All seven core tables are implemented. Phase 2 remains in progress with Tasks 18–20 pending. Repositories and the API contract remain future work. [Data model](database-design.md) and [planned API](api-documentation.md)
