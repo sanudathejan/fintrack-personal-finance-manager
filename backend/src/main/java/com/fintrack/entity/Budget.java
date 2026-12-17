@@ -56,6 +56,10 @@ public class Budget {
 
 	public Budget(User user, Category category, BigDecimal amount, LocalDate month) {
 		this.user = user;
+		update(category, amount, month);
+	}
+
+	public void update(Category category, BigDecimal amount, LocalDate month) {
 		this.category = category;
 		this.amount = amount;
 		this.month = month == null ? null : month.withDayOfMonth(1);
