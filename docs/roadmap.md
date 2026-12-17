@@ -6,7 +6,7 @@ The task ranges organize development milestones. Scope and acceptance criteria g
 | --- | --- | --- | --- |
 | 1. Project Initialization | 01–10 | Completed | A developer can start the frontend, backend, and isolated database, run both Maven suites, and follow accurate project documentation. |
 | 2. Database Development | 11–20 | Completed | Versioned PostgreSQL migrations, entities, and repositories enforce ownership and relational integrity. Clean install and upgrade paths are verified. |
-| 3. Authentication and Security | 21–30 | Planned | Registration, login, and session behavior are documented and tested. Credentials and signing material remain private, and unauthorized access is rejected. |
+| 3. Authentication and Security | 21–30 | In progress | Registration, login, and session behavior are documented and tested. Credentials and signing material remain private, and unauthorized access is rejected. |
 | 4. Core Financial Backend | 31–40 | Planned | Owner-scoped accounts, categories, and transactions have validated REST contracts and accurate balance calculations. |
 | 5. Advanced Backend Features | 41–50 | Planned | Budgets, savings goals, contributions, and financial aggregations have verified business rules and consistent error behavior. |
 | 6. Frontend Foundation | 51–60 | Planned | Application routing, layouts, API access, and authentication state support responsive and consistent navigation. |
@@ -45,4 +45,12 @@ The task ranges organize development milestones. Scope and acceptance criteria g
 | 19 | Spring Data JPA repositories and PostgreSQL query verification | Completed |
 | 20 | PostgreSQL index benchmark, integrity audit, and Flyway V8 | Completed |
 
-Phase 2 acceptance verified all seven core tables, entities, and repositories, the three domain enumerations, exact monetary storage and aggregation, and database ownership constraints. The final JAR clean-installed V1–V8 in isolation, and the existing local database upgraded from V7 to V8 with unchanged financial records and prior checksums. Authentication and security development remains planned for Phase 3. [Database performance](database-performance.md) · [Database integrity](database-integrity.md)
+Phase 2 acceptance verified all seven core tables, entities, and repositories, the three domain enumerations, exact monetary storage and aggregation, and database ownership constraints. The final JAR clean-installed V1–V8 in isolation, and the existing local database upgraded from V7 to V8 with unchanged financial records and prior checksums. [Database performance](database-performance.md) · [Database integrity](database-integrity.md)
+
+## Phase 3 task record
+
+| Task | Deliverable | Status |
+| --- | --- | --- |
+| 21 | Registration request and response DTOs | Completed |
+
+Task 22 covers password encoding. Registration and login services, JWT handling, and authentication endpoints remain planned. [Authentication contract](authentication-contract.md)
