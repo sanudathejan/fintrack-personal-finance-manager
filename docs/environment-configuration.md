@@ -27,10 +27,11 @@ The tracked example uses PostgreSQL port `5432`. The verified developer configur
 | `DB_PASSWORD` | Required for PostgreSQL access. The example is empty and the profiles supply no password default. |
 | `DB_HOST`, `DB_PORT`, `DB_NAME` | `DB_HOST` documents the host-side address. Compose uses `DB_PORT` for the loopback port and requires `DB_NAME` for database initialization. The example uses `localhost`, `5432`, and `fintrack`. Update `DB_URL` when changing the connection target. |
 | `CORS_ALLOWED_ORIGINS` | Comma-separated exact browser origins. `local` defaults to `http://localhost:5173`. The base profile has no allowlist entries. `prod` requires at least one explicit HTTPS origin. |
-| `JWT_EXPIRATION_MS` | Optional positive integer in milliseconds. Defaults to `3600000`. The value is bound for future JWT authentication. |
-| `JWT_SECRET` | Reserved for the JWT token provider. It becomes mandatory when that provider is introduced. Keep the example empty. |
+| `JWT_EXPIRATION_MS` | Access token lifetime in milliseconds, between `1000` and `3600000`. Default `900000`. |
+| `JWT_ISSUER` | Issuer issued and required by the JWT verifier. Default `fintrack`. |
+| `JWT_SECRET` | Required outside the isolated test profile. Supply 32 cryptographically random bytes encoded as Base64. |
 
-CORS applies to `/api/v1/**`. Origins include scheme and host plus a port when applicable, with no trailing slash, wildcard, credentials, path, query, or fragment. The API permits `GET`, `HEAD`, `POST`, `PUT`, `PATCH`, and `DELETE` and accepts the `Authorization` and `Content-Type` request headers. Cross-origin credentials are disabled. Authentication and CSRF checks still apply to API requests after CORS processing.
+CORS applies to `/api/v1/**`. Origins include scheme and host plus a port when applicable, with no trailing slash, wildcard, credentials, path, query, or fragment. The API permits `GET`, `HEAD`, `POST`, `PUT`, `PATCH`, and `DELETE` and accepts the `Authorization` and `Content-Type` request headers. Cross-origin credentials are disabled. Protected API routes require bearer authentication. Other paths retain CSRF protection.
 
 ## Spring profiles
 
@@ -39,7 +40,7 @@ CORS applies to `/api/v1/**`. Origins include scheme and host plus a port when a
 - **`prod`** binds to `0.0.0.0` for container compatibility. It requires an explicit datasource and trusted HTTPS origins, validates the database schema, enables Flyway, and omits sensitive error details. Documentation stays disabled when `prod` and `local` are both active.
 - **`test`** lives in test resources. Standard Maven smoke tests use isolated in-memory H2 databases with Hibernate create/drop and Flyway disabled. The test profile and H2 are excluded from the executable JAR. Use the opt-in `postgres-integration` Maven profile to test the local PostgreSQL service and Flyway initialization.
 
-Once PostgreSQL is provisioned, set backend variables in the PowerShell session that will launch Maven. `Read-Host -AsSecureString` keeps the password out of shell history and console output.
+Once PostgreSQL is provisioned, generate the JWT key using the example below, then set backend variables in the PowerShell session that will launch Maven. `Read-Host -AsSecureString` keeps the password out of shell history and console output.
 
 ```powershell
 $env:SPRING_PROFILES_ACTIVE = 'local'
@@ -60,7 +61,7 @@ try {
 
 In IntelliJ, use the Spring Boot or Maven run configuration's **Environment variables** field to pass the same variables to the backend process. Keep configurations with secrets private and use a secret manager or deployment-injected environment for shared systems.
 
-When the JWT token provider is introduced, generate a Base64 secret from cryptographically random bytes and place it in the backend process environment or a secret manager. The following PowerShell example generates 32 bytes without printing the result. The provider will need to decode the Base64 value and use a key length appropriate for its signing algorithm.
+The following PowerShell example generates the required Base64 signing secret without printing it. Use a managed secret store for shared environments.
 
 ```powershell
 $keyBytes = New-Object byte[] 32
