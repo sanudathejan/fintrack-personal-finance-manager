@@ -18,7 +18,7 @@ import jakarta.validation.Payload;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface RegistrationPassword {
 
-	String message() default "Password must contain at least 15 characters and fit within 72 UTF-8 bytes";
+	String message() default "Password must contain 15 to 128 Unicode characters";
 
 	Class<?>[] groups() default {};
 
@@ -28,10 +28,11 @@ public @interface RegistrationPassword {
 
 		@Override
 		public boolean isValid(String value, ConstraintValidatorContext context) {
-			return value == null || (value.length() <= 72
-					&& value.codePointCount(0, value.length()) >= 15
-					&& StandardCharsets.UTF_8.newEncoder().canEncode(value)
-					&& value.getBytes(StandardCharsets.UTF_8).length <= 72);
+			if (value == null) {
+				return true;
+			}
+			int characters = value.codePointCount(0, value.length());
+			return characters >= 15 && characters <= 128 && StandardCharsets.UTF_8.newEncoder().canEncode(value);
 		}
 	}
 }
