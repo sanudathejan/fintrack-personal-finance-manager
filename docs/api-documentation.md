@@ -10,21 +10,21 @@ These endpoints are outside the planned financial API prefix. The local backend 
 | `GET /v3/api-docs` | Explicit `local` profile, with `prod` inactive | HTTP 200 with the current OpenAPI metadata. |
 | `GET /swagger-ui/index.html` | Explicit `local` profile, with `prod` inactive | HTTP 200 with the Swagger UI. |
 
-The current OpenAPI document describes the running backend. The endpoints below are a proposed contract for future implementation.
+The local OpenAPI document describes the running backend. The [frontend integration guide](backend-integration.md) provides the request and response fields, filters, and client workflow.
 
-The planned API will use canonical uppercase enum strings and reject unsupported values. Optional preference defaults apply when a value is omitted on creation. [Domain enumeration conventions](domain-enumerations.md#planned-api-and-presentation)
+The API uses canonical uppercase enum strings and rejects unsupported values. Optional preference defaults apply when a value is omitted on creation. [Domain enumeration conventions](domain-enumerations.md)
 
-Future services will derive the owner from the authenticated caller and invoke the owner-scoped repository methods. Controllers will expose DTOs through the planned API. [Repository layer](repository-layer.md)
+Services derive the owner from the authenticated caller and invoke owner-scoped repository methods. Controllers expose DTOs. [Repository layer](repository-layer.md)
 
-## Planned endpoint catalog
+## Endpoint catalog
 
-Prefix every path in this section with `/api/v1`. Registration and login are planned public entry points. The remaining endpoints require an authenticated principal. Status codes below describe successful requests unless noted.
+Prefix every path in this section with `/api/v1`. Registration and login are public entry points. The remaining endpoints require a bearer token. Status codes below describe successful requests unless noted.
 
 | Method and path | Purpose | Success |
 | --- | --- | --- |
-| `POST /auth/register` | Accept `fullName`, `email`, and `password` and return the public profile. The DTO contract is implemented and the endpoint is planned. [Registration contract](authentication-contract.md) | `201` |
-| `POST /auth/login` | Verify `email` and `password`. Issue access under the chosen JWT transport. | `200` |
-| `POST /auth/logout` | End the client session and apply the server-side behavior defined by the final token design. | `204` |
+| `POST /auth/register` | Create the user profile and default categories. [Registration contract](authentication-contract.md) | `201` |
+| `POST /auth/login` | Verify `email` and `password` and issue a bearer access token. | `200` |
+| `POST /auth/logout` | Signal successful logout so the client discards its token. | `204` |
 | `GET /users/me` | Read the current public profile. | `200` |
 | `PATCH /users/me` | Update permitted profile fields such as `fullName` and `theme`. | `200` |
 | `GET /dashboard` | Get owner-scoped balances, income, expenses, budget usage, and savings summaries. | `200` |
@@ -36,35 +36,39 @@ Prefix every path in this section with `/api/v1`. Registration and login are pla
 | `GET /accounts` | List owned accounts and their balances. | `200` |
 | `POST /accounts` | Create an account using `name`, `type`, and `openingBalance`. | `201` |
 | `GET /accounts/{id}` | Read an owned account. | `200` |
-| `PUT /accounts/{id}` | Replace allowed account settings. Define balance-edit behavior before implementation. | `200` |
+| `PUT /accounts/{id}` | Replace name and type. An omitted opening balance preserves its value. | `200` |
 | `DELETE /accounts/{id}` | Delete an unused account. Referenced accounts return `409`. | `204` |
 | `GET /categories` | List owned categories, optionally filtered by type. | `200` |
 | `POST /categories` | Create a category using `name`, `type`, and optional `color` and `icon`. | `201` |
+| `GET /categories/{id}` | Read an owned category. | `200` |
 | `PUT /categories/{id}` | Replace editable category metadata while preserving its type. | `200` |
 | `DELETE /categories/{id}` | Delete an unused category. Referenced categories return `409`. | `204` |
 | `GET /budgets` | List monthly category budgets and usage, optionally filtered by `month`. | `200` |
 | `POST /budgets` | Create a budget using `categoryId`, `month`, and `amount`. | `201` |
+| `GET /budgets/{id}` | Read an owned budget with computed usage. | `200` |
 | `PUT /budgets/{id}` | Replace mutable budget fields and recheck uniqueness. | `200` |
 | `DELETE /budgets/{id}` | Remove an owned budget definition. | `204` |
 | `GET /goals` | List owned savings goals and progress. | `200` |
 | `POST /goals` | Create a goal using `name`, `targetAmount`, and optional `deadline`. | `201` |
+| `GET /goals/{id}` | Read an owned goal with computed progress. | `200` |
 | `PUT /goals/{id}` | Replace mutable goal fields. | `200` |
 | `DELETE /goals/{id}` | Delete an unused goal. Goals with contribution history return `409`. | `204` |
 | `POST /goals/{id}/contributions` | Record progress with `amount` and `contributionDate`. Creates no account debit. | `201` |
+| `GET /goals/{id}/contributions` | List contributions for an owned goal. | `200` |
 | `GET /analytics/monthly` | Return monthly income and expense totals for the selected range. | `200` |
 | `GET /analytics/categories` | Return an owner-scoped category breakdown for the selected range and type. | `200` |
 | `GET /reports/csv` | Download a filtered report as `text/csv`. | `200` |
 | `GET /reports/pdf` | Download a filtered report as `application/pdf`. | `200` |
 
-Logout is a planned contract. Clearing local client state can end that browser session, but a previously issued JWT may remain valid until expiry unless the server implements revocation. Token storage, transport, refresh, and revocation will be finalized during authentication development.
+The browser keeps the token in memory and discards it after logout. Issued tokens remain valid until expiration.
 
 ## Data and query conventions
 
 - JSON uses camelCase fields and UUID strings. The server derives ownership from the authenticated principal. Requests never select an owner by supplying `userId`.
 - Money is represented as a quoted decimal string such as `"1250.00"`. The server uses `BigDecimal` and PostgreSQL `NUMERIC(19,2)`. Transaction and contribution amounts are positive, with transaction direction defined by `type`. LKR is the MVP currency.
 - Business dates use `YYYY-MM-DD`. Budget and dashboard months use `YYYY-MM`. Audit timestamps use ISO 8601 UTC such as `2026-12-08T03:30:00Z`.
-- List endpoints use zero-based `page` and `size`. The proposed defaults are page `0` and size `20`, with a maximum size of `100`. Order transactions by `transactionDate,desc` then `id,desc` for stability. Expose only supported sort keys.
-- Use `from` and `to` for inclusive business-date filters, `type` for income or expense, and resource IDs for applicable account or category filters. Reports use bounded date ranges. Monthly data is grouped by business date rather than the audit timestamp.
+- Paginated endpoints use zero-based `page` and `size`. Defaults are page `0` and size `20`, with a maximum size of `100`. The default transaction order is `transactionDate,desc` then `id,desc` for stability.
+- Use an inclusive `from` and exclusive `to` for business-date filters, `type` for income or expense, and resource IDs for applicable account or category filters. Reports use bounded date ranges. Monthly data is grouped by business date.
 - An ID outside the caller's ownership scope returns `404`, including lookup, update, and deletion. Return `403` when authentication succeeds but an action is disallowed for a resource the caller may know about. Validate related account, category, and goal IDs within the same ownership scope before writes.
 
 ## Example requests and responses
@@ -84,7 +88,7 @@ Logout is a planned contract. Clearing local client state can end that browser s
 }
 ```
 
-Proposed `201 Created` response with `Location: /api/v1/transactions/33333333-3333-4333-8333-333333333333`.
+`201 Created` response with `Location: /api/v1/transactions/33333333-3333-4333-8333-333333333333`.
 
 ```json
 {
@@ -102,7 +106,7 @@ Proposed `201 Created` response with `Location: /api/v1/transactions/33333333-33
 
 ### List transactions and create a budget
 
-`GET /api/v1/transactions?from=2026-12-01&to=2026-12-31&type=EXPENSE&page=0&size=20&sort=transactionDate,desc` returns a page of transaction representations. An empty result has the same envelope.
+`GET /api/v1/transactions?from=2026-12-01&to=2027-01-01&type=EXPENSE&page=0&size=20&sort=transactionDate,desc` returns a page of transaction representations. An empty result has the same envelope.
 
 ```json
 {
@@ -126,7 +130,7 @@ Example body for `POST /api/v1/budgets`. The response includes the new ID, the b
 
 ### Error contract
 
-The planned API uses `application/problem+json` with field-level violations on request validation failures. Keep error messages useful without exposing SQL, tokens, stack traces, or private data.
+The API uses `application/problem+json` with field-level violations on Bean Validation failures. Messages omit SQL, tokens, stack traces, and rejected values.
 
 ```json
 {
