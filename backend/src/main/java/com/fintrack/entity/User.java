@@ -106,4 +106,13 @@ public class User {
 	public Instant getCreatedAt() {
 		return createdAt;
 	}
+
+	public void updateProfile(String fullName, Theme theme) {
+		if (fullName != null) {
+			this.fullName = fullName.strip();
+		}
+		if (theme != null) {
+			this.theme = theme;
+		}
+	}
 }
