@@ -34,7 +34,7 @@ Vite exposes public settings through `import.meta.env`. `frontend/src/config/env
 
 ## Backend layers
 
-Registration request validation and public profile mapping are implemented as DTOs. The registration controller and service remain planned. [Registration contract](authentication-contract.md)
+The authentication controller and service handle registration, login, and profile updates. Financial controllers pass the authenticated UUID to owner-scoped services. [Authentication contract](authentication-contract.md)
 
 ```mermaid
 flowchart TD
@@ -58,7 +58,7 @@ flowchart TD
 - Repositories implement owner-scoped lookups, paginated history, and exact monetary sums. PostgreSQL constraints help preserve integrity. Future services will select the repository methods and authorize access from the authenticated identity. [Repository layer](repository-layer.md)
 - A planned `@RestControllerAdvice` will map validation failures, missing resources, and business conflicts to one error contract. Security failures are handled at the filter boundary. Logs may retain a correlation ID while client responses omit internal details. [Planned REST contracts](api-documentation.md)
 
-## Planned authentication request flow
+## Authentication request flow
 
 ```mermaid
 sequenceDiagram
@@ -68,7 +68,7 @@ sequenceDiagram
     participant S as Security filter chain
     participant R as Protected API
     C->>A: Submit login credentials over HTTPS
-    A->>U: Find normalized email and verify BCrypt hash
+    A->>U: Find normalized email and verify Argon2id hash
     alt Credentials are valid
         A-->>C: Issue a short-lived signed access token
         C->>S: Call a protected endpoint with the access token
@@ -81,7 +81,7 @@ sequenceDiagram
     end
 ```
 
-Token storage and transport will be finalized during authentication development. The current filter chain preserves CSRF protection. A bearer header and a cookie-backed flow carry different exposure and CSRF trade-offs. Logout and revocation will depend on the model selected. [Authentication security design](security.md)
+The browser holds the access token in memory and sends it in an Authorization header. A client discards its token after logout. The bearer API is stateless, and other paths retain CSRF protection. [Authentication security design](security.md)
 
 ## Current local Docker database
 
