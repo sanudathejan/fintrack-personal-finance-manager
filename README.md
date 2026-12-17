@@ -84,7 +84,7 @@ Use `Ctrl+C` to stop each app. Use `docker compose stop postgres` to stop the da
 | `backend/` | `.\mvnw.cmd clean test` and `.\mvnw.cmd clean package` |
 | `backend/` with a healthy PostgreSQL service and backend environment supplied | `.\mvnw.cmd -Ppostgres-integration verify` |
 
-The standard Maven suite runs 132 tests without Docker. The PostgreSQL profile checks JDBC, Flyway, health, and queries for all seven core tables against the local database. For the npm certificate workaround, port conflicts, or connection troubleshooting, see the [development guide](docs/development-guide.md).
+The standard Maven suite runs 165 tests without Docker, including registration DTO validation and serialization. The PostgreSQL profile checks JDBC, Flyway, health, and queries for all seven core tables against the local database. For the npm certificate workaround, port conflicts, or connection troubleshooting, see the [development guide](docs/development-guide.md).
 
 ## Documentation and roadmap
 
@@ -97,6 +97,7 @@ The standard Maven suite runs 132 tests without Docker. The PostgreSQL profile c
 | [Repository layer](docs/repository-layer.md) | Implemented owner-scoped queries, pagination, and monetary aggregates |
 | [Database performance](docs/database-performance.md) and [integrity](docs/database-integrity.md) | Index inventory, measured query plans, and ownership controls |
 | [API documentation](docs/api-documentation.md) | Operational endpoints and planned REST contracts |
+| [Authentication contract](docs/authentication-contract.md) | Registration DTOs, password validation, and planned HTTP behavior |
 | [Testing strategy](docs/testing-strategy.md) | Existing verification and planned test coverage |
 | [Frontend dependencies](docs/frontend-dependencies.md) and [backend dependencies](docs/backend-dependencies.md) | Library roles and dependency management |
 | [Roadmap](docs/roadmap.md) and [contribution guide](CONTRIBUTING.md) | Phase milestones and contribution workflow |
