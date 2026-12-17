@@ -60,6 +60,10 @@ public class SavingsGoal {
 
 	public SavingsGoal(User user, String name, BigDecimal targetAmount, LocalDate deadline) {
 		this.user = user;
+		update(name, targetAmount, deadline);
+	}
+
+	public void update(String name, BigDecimal targetAmount, LocalDate deadline) {
 		this.name = name == null ? null : name.strip();
 		this.targetAmount = targetAmount;
 		this.deadline = deadline;
