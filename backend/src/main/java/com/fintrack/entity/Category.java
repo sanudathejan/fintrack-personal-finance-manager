@@ -71,8 +71,12 @@ public class Category {
 
 	public Category(User user, String name, TransactionType type, String color, String icon) {
 		this.user = user;
-		this.name = name == null ? null : name.strip();
 		this.type = type;
+		updateMetadata(name, color, icon);
+	}
+
+	public void updateMetadata(String name, String color, String icon) {
+		this.name = name == null ? null : name.strip();
 		this.color = color == null ? null : color.toUpperCase(Locale.ROOT);
 		this.icon = icon;
 	}
