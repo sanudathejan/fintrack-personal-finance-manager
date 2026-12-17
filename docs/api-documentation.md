@@ -22,7 +22,7 @@ Prefix every path in this section with `/api/v1`. Registration and login are pla
 
 | Method and path | Purpose | Success |
 | --- | --- | --- |
-| `POST /auth/register` | Register using `fullName`, `email`, and `password`. Return a public profile. | `201` |
+| `POST /auth/register` | Accept `fullName`, `email`, and `password` and return the public profile. The DTO contract is implemented and the endpoint is planned. [Registration contract](authentication-contract.md) | `201` |
 | `POST /auth/login` | Verify `email` and `password`. Issue access under the chosen JWT transport. | `200` |
 | `POST /auth/logout` | End the client session and apply the server-side behavior defined by the final token design. | `204` |
 | `GET /users/me` | Read the current public profile. | `200` |
