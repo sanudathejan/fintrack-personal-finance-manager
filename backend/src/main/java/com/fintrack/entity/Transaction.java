@@ -83,6 +83,11 @@ public class Transaction {
 	public Transaction(User user, Account account, Category category, TransactionType type,
 			BigDecimal amount, String description, LocalDate transactionDate) {
 		this.user = user;
+		update(account, category, type, amount, description, transactionDate);
+	}
+
+	public void update(Account account, Category category, TransactionType type, BigDecimal amount,
+			String description, LocalDate transactionDate) {
 		this.account = account;
 		this.category = category;
 		this.type = type;
