@@ -13,6 +13,20 @@ import org.springframework.data.repository.query.Param;
 
 public interface SavingsContributionRepository extends JpaRepository<SavingsContribution, UUID> {
 
+	interface GoalTotal {
+		UUID getGoalId();
+		BigDecimal getAmount();
+	}
+
+	boolean existsByGoal_IdAndGoal_User_Id(UUID goalId, UUID ownerId);
+
+	@Query("""
+			select c.goal.id as goalId, sum(c.amount) as amount
+			from SavingsContribution c where c.goal.user.id = :owner and c.goal.id in :goals
+			group by c.goal.id
+			""")
+	java.util.List<GoalTotal> totalsByGoal(UUID owner, java.util.Collection<UUID> goals);
+
 	Optional<SavingsContribution> findByIdAndGoal_User_Id(UUID id, UUID ownerId);
 
 	boolean existsByIdAndGoal_User_Id(UUID id, UUID ownerId);
