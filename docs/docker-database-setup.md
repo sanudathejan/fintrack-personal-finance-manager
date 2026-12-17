@@ -15,7 +15,7 @@ if (-not (Test-Path -LiteralPath '.env')) {
 }
 ```
 
-Compose reads `.env` for interpolation. It requires `DB_NAME`, `DB_USER`, and a non-empty `DB_PASSWORD`. The example uses database and role `fintrack`. `DB_PORT` defaults to `5432`. `DB_HOST` documents the host-side address, and the Compose binding is always loopback. Spring Boot uses `DB_URL` as its single connection URL. If port `5432` is occupied, choose a free port such as `5433` and update both `DB_PORT` and the port in `DB_URL`. Keep `JWT_SECRET` empty until JWT authentication is introduced.
+Compose reads `.env` for interpolation. It requires `DB_NAME`, `DB_USER`, and a non-empty `DB_PASSWORD`. The example uses database and role `fintrack`. `DB_PORT` defaults to `5432`. `DB_HOST` documents the host-side address, and the Compose binding is always loopback. Spring Boot uses `DB_URL` as its single connection URL. If port `5432` is occupied, choose a free port such as `5433` and update both `DB_PORT` and the port in `DB_URL`. Supply `JWT_SECRET` to the backend process. [Signing key setup](environment-configuration.md#spring-profiles)
 
 On the verified developer machine, the existing FinTrack container publishes `127.0.0.1:5433` to internal port `5432`. Its JDBC URL is `jdbc:postgresql://localhost:5433/fintrack`. Preserve the existing local file, container, and volume when working on that machine. [Full development workflow](development-guide.md)
 
