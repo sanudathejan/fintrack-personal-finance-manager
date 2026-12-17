@@ -52,7 +52,7 @@ Use `Ctrl+C` in the two app terminals to stop Vite and Spring Boot. To stop only
 | Location | Use |
 | --- | --- |
 | `frontend/src/` | React entry point, welcome screen, and Tailwind theme. The `config/` and `utils/` directories hold validated environment access and `cn()`. |
-| `backend/src/main/java/com/fintrack/` | Spring Boot entry point, configuration, entities, enums, and repositories. Controllers, services, and DTOs are planned. |
+| `backend/src/main/java/com/fintrack/` | Spring Boot entry point, configuration, entities, enums, repositories, and registration DTOs. Application controllers and services are planned. |
 | `backend/src/main/resources/` | Application configuration and Spring profiles. Future Flyway migrations belong in `db/migration/`. |
 | `backend/src/test/` | JUnit tests, H2 configuration, and the opt-in PostgreSQL integration test. |
 | `docs/` | Operational setup, architecture, and proposed product contracts. |
