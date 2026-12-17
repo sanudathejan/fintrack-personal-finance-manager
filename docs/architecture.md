@@ -34,10 +34,12 @@ Vite exposes public settings through `import.meta.env`. `frontend/src/config/env
 
 ## Backend layers
 
+Registration request validation and public profile mapping are implemented as DTOs. The registration controller and service remain planned. [Registration contract](authentication-contract.md)
+
 ```mermaid
 flowchart TD
     Http["Financial REST controller (planned)"]
-    Dto["Request and response DTOs (planned)"]
+    Dto["Request and response DTOs (registration implemented)"]
     Service["Application service (planned)"]
     Repo["Spring Data JPA repository (implemented)"]
     Entity["JPA entities and constraints"]
