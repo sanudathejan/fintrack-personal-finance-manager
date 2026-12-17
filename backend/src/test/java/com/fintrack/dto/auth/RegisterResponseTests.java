@@ -45,8 +45,8 @@ class RegisterResponseTests {
 	}
 
 	@Test
-	void registrationRouteRemainsUnmapped() {
-		assertThat(requestMappingHandlerMapping.getHandlerMethods().keySet()).noneMatch(
+	void registrationRouteIsMapped() {
+		assertThat(requestMappingHandlerMapping.getHandlerMethods().keySet()).anyMatch(
 				mapping -> mapping.getPatternValues().contains("/api/v1/auth/register"));
 	}
 }
