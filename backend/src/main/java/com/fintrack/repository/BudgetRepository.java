@@ -11,6 +11,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 /** Month filters require the first calendar day of the month. */
 public interface BudgetRepository extends JpaRepository<Budget, UUID> {
 
+	boolean existsByUser_IdAndCategory_Id(UUID ownerId, UUID categoryId);
+
 	Optional<Budget> findByIdAndUser_Id(UUID id, UUID ownerId);
 
 	List<Budget> findAllByUser_IdOrderByMonthDescIdAsc(UUID ownerId);
