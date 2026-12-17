@@ -88,7 +88,7 @@ class RegisterRequestTests {
 			assertThat(invalidFields(request)).containsExactly("password");
 			assertThat(violations.stream().allMatch(violation ->
 					violation.getMessage().equals(password == null ? "Password is required"
-							: "Password must contain at least 15 characters and fit within 72 UTF-8 bytes"))).isTrue();
+							: "Password must contain 15 to 128 Unicode characters"))).isTrue();
 		}
 		assertThat(java.util.Objects.equals(request.password(), password)).isTrue();
 	}
@@ -100,11 +100,11 @@ class RegisterRequestTests {
 				Arguments.of("below code-point minimum", "x".repeat(14), false),
 				Arguments.of("exact code-point minimum", "x".repeat(15), true),
 				Arguments.of("64 ASCII characters", "x".repeat(64), true),
-				Arguments.of("exact ASCII byte maximum", "x".repeat(72), true),
-				Arguments.of("above ASCII byte maximum", "x".repeat(73), false),
+				Arguments.of("exact ASCII maximum", "x".repeat(128), true),
+				Arguments.of("above ASCII maximum", "x".repeat(129), false),
 				Arguments.of("supplementary code points count once", "\uD83C\uDF3F".repeat(14), false),
-				Arguments.of("exact Unicode byte maximum", "\uD83C\uDF3F".repeat(18), true),
-				Arguments.of("above Unicode byte maximum", "\uD83C\uDF3F".repeat(18) + "x", false),
+				Arguments.of("exact Unicode maximum", "\uD83C\uDF3F".repeat(128), true),
+				Arguments.of("above Unicode maximum", "\uD83C\uDF3F".repeat(128) + "x", false),
 				Arguments.of("unpaired surrogate", "x".repeat(15) + "\uD800", false),
 				Arguments.of("mixed case with significant spaces", PASSWORD, true));
 	}
