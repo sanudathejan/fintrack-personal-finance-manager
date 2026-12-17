@@ -11,7 +11,7 @@
 
 ## Planned authentication and authorization
 
-Registration will normalize the email identity and hash passwords with BCrypt using a work factor selected for the deployment. Verification will compare hashes through Spring Security and return generic login failures. Passwords, password hashes, and signing material stay out of client responses. Tokens are issued only through designated authentication flows. All four stay out of logs.
+The registration DTO canonicalizes email and validates an unchanged, write-only password. Task 22 will review Argon2id and the planned BCrypt encoder before choosing a password hashing policy. Future login will verify hashes through Spring Security and return generic failures. Keep passwords, hashes, tokens, and signing material out of logs and keep credential material out of public profile responses. [Registration contract](authentication-contract.md)
 
 An authenticated session will use signed JWTs with a short access-token lifetime. Validate the signature, allowed algorithm, required claims, and expiry before accepting a principal. `JWT_EXPIRATION_MS` currently binds a positive value and defaults to 3,600,000 ms. `JWT_SECRET` will become required when the token provider is introduced. Generate signing material with a cryptographically secure random generator, store it in an approved secret store, and plan rotation. [Local secret-generation example](environment-configuration.md#spring-profiles)
 
