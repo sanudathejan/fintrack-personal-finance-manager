@@ -74,6 +74,12 @@ public class Account {
 		this.openingBalance = openingBalance;
 	}
 
+	public void update(String name, AccountType type, BigDecimal openingBalance) {
+		this.name = name.strip();
+		this.type = type;
+		this.openingBalance = openingBalance;
+	}
+
 	public UUID getId() {
 		return id;
 	}
