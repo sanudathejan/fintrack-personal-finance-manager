@@ -25,7 +25,7 @@ From `backend/` with JDK 21.
 .\mvnw.cmd clean package
 ```
 
-The standard suite runs 132 JUnit cases. It covers entity validation and serialization, canonical enum names and JPA mappings, all seven repository beans, the canonical email lookup, configuration, health, and security. H2 uses a separate in-memory database for each Spring context, Hibernate create/drop, and Flyway disabled. Mockito comes from the Spring Boot test starter. Spring Security tests exercise the real request chain over loopback. [Domain enumeration contract](domain-enumerations.md#verification) · [Repository layer](repository-layer.md)
+The standard suite runs 165 JUnit cases. It covers entity and registration DTO validation, canonical enum names and JPA mappings, all seven repository beans, canonical email lookup, configuration, health, and security. The registration tests use the Spring Boot Jackson mapper and check password confidentiality, approved response fields, and mapping from a user persisted in H2. H2 uses a separate in-memory database for each Spring context, Hibernate create/drop, and Flyway disabled. Spring Security tests exercise the real request chain over loopback. [Authentication contract](authentication-contract.md) · [Repository layer](repository-layer.md)
 
 The PostgreSQL smoke test is `PostgreSqlIntegrationIT`. Activate the Maven `postgres-integration` profile to run Failsafe's integration-test and verify goals. The profile fails when it finds no test. Start the existing Compose service and supply its local settings through the process environment first. From `backend/`, run `.\mvnw.cmd -Ppostgres-integration verify`. The [Docker guide](docker-database-setup.md#run-the-backend-and-integration-test) provides the exact command that loads the ignored env file without evaluating it as PowerShell.
 
@@ -33,7 +33,7 @@ The PostgreSQL suite runs 155 integration tests. It starts Spring Boot with `loc
 
 ### Known test output
 
-Mockito's dynamic agent attachment warning on Java 21 and Maven's Windows cross-drive classpath diagnostic recurred during Task 20. Both suites passed, and the earlier Surefire fork-shutdown warning did not recur. Use Maven's exit status and test reports to check the outcome of a run.
+Mockito's dynamic agent attachment warning on Java 21, Maven's Windows cross-drive classpath diagnostic, and the H2 schema-generation warning for `budgets.month` recurred during Task 21. Both suites passed, including budget tests on PostgreSQL. The earlier Surefire fork-shutdown warning did not recur. Use Maven's exit status and test reports to check the outcome of a run.
 
 ## Planned coverage
 
