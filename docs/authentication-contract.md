@@ -1,6 +1,6 @@
 # Authentication contract
 
-The backend implements registration request validation and a public profile response DTO. The planned `POST /api/v1/auth/register` operation will use these types when the registration service and controller are implemented.
+The authentication API uses stateless bearer access tokens. Registration returns a public profile, and login issues the access token.
 
 ## Registration request
 
@@ -8,7 +8,7 @@ The backend implements registration request validation and a public profile resp
 | --- | --- |
 | `fullName` | Required string. Strip surrounding whitespace before checking that it is nonblank and at most 100 characters under the existing Java entity limit. Unicode names, internal spaces, apostrophes, and hyphens are supported. |
 | `email` | Required string. Strip surrounding whitespace and lowercase with `Locale.ROOT` before checking email syntax and the 254-character entity limit. The canonical result can be passed directly to `UserRepository`. Syntax validation does not establish deliverability or uniqueness. |
-| `password` | Required string. Accept at least 15 Unicode code points and at most 72 UTF-8 bytes. Preserve case, spaces, and code points exactly. |
+| `password` | Required string. Accept 15 to 128 Unicode code points. Preserve case, spaces, and code points exactly. |
 
 All three fields reject non-string JSON values. Missing and explicit null values are reported when Jakarta Bean Validation runs. Unrecognized fields are ignored for this DTO, so input such as `id`, `passwordHash`, `roles`, `isAdmin`, or `createdAt` cannot set corresponding entity properties. Currency and theme are server-managed during registration. The existing user defaults are `LKR` and `SYSTEM`. There is no currency selection or conversion in this contract.
 
@@ -24,9 +24,9 @@ Synthetic request example
 
 ### Password policy
 
-The 15-code-point minimum follows NIST's single-factor guidance. The DTO permits spaces and Unicode without composition rules, trimming, case folding, normalization, or truncation. The 72-byte cap protects the planned BCrypt path. It permits 64-character ASCII passphrases, while multibyte characters can reach the byte limit before 64 characters. OWASP prefers Argon2id for new applications. Task 22 will review the encoder choice and the corresponding byte limit before implementation. [NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html#passwordver) · [OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
+The 15-code-point minimum follows NIST's single-factor guidance. The DTO permits spaces and Unicode without composition rules, trimming, case folding, normalization, or truncation. Spring Security Argon2id encodes passwords with 19 MiB of memory, two iterations, one lane, a random 16-byte salt, and a 32-byte hash. The encoded value records the algorithm and parameters. [NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html#passwordver) · [OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) · [Spring Security password storage](https://docs.spring.io/spring-security/reference/features/authentication/password-storage.html)
 
-Jackson accepts the password as write-only input. The request's string representation is redacted, and password validation uses fixed messages. Future endpoint code must keep request bodies, credentials, rejected values, and raw parsing exceptions out of logs and error responses. The registration service must encode the original password before constructing the user entity and assign only the encoded value to `passwordHash`.
+Jackson accepts passwords as write-only input. The request string representations are redacted, and error responses omit rejected values. Registration encodes the original password before constructing the user entity.
 
 ## Registration response
 
@@ -54,6 +54,16 @@ Synthetic response example
 }
 ```
 
-## Planned HTTP behavior
+## HTTP behavior
 
-The controller will parse JSON and invoke Bean Validation separately. Success is planned as HTTP 201. Malformed JSON and validation errors will use HTTP 400 with the documented problem response. A future registration service will use canonical email lookup and handle concurrent duplicates at the database's unique email constraint. The public duplicate-email response needs to account for account enumeration before the API is exposed. Production registration also requires abuse prevention, a compromised-password policy, and an email verification strategy. [Planned REST API](api-documentation.md) · [OWASP Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
+| Endpoint | Authentication | Request and result |
+| --- | --- | --- |
+| `POST /api/v1/auth/register` | Public | Registration JSON. Returns 201 with the public profile or 409 for a duplicate canonical email. |
+| `POST /api/v1/auth/login` | Public | Email and password. Returns 200 with `accessToken`, `tokenType` set to `Bearer`, and `expiresIn` in seconds. Incorrect credentials receive a generic 401. |
+| `POST /api/v1/auth/logout` | Bearer | Returns 204. Discard the token from memory. The token remains usable until expiration. |
+| `GET /api/v1/users/me` | Bearer | Returns the authenticated user's public profile. |
+| `PATCH /api/v1/users/me` | Bearer | Accepts optional `fullName` and `theme` and returns the updated profile. Omitted or null preferences preserve their values. Currency is fixed to prevent historical reinterpretation. |
+
+Send `Authorization: Bearer <accessToken>` for protected requests. Store access tokens in application memory. Reload or expiration requires logging in again. Set `JWT_SECRET` to a Base64-encoded value generated from 32 cryptographically random bytes before starting the backend. `JWT_ISSUER` defaults to `fintrack`, and `JWT_EXPIRATION_MS` defaults to 900000 with a maximum of 3600000. Test-profile applications generate ephemeral signing keys.
+
+Malformed input returns 400 with a Problem Details body. Concurrent registration relies on the unique canonical email constraint. The explicit duplicate status can disclose email existence. Authentication uses an in-process peer-address throttle for valid credential payloads and limits concurrent password hashes. Production needs a gateway for distributed limits, trusted-proxy configuration, an email verification strategy, and a compromised-password policy. [OWASP Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
