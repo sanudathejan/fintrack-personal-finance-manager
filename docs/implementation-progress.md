@@ -88,3 +88,20 @@ Phase 9 is complete. The frontend gained Vitest, React Testing Library, Playwrig
 The security checks verified missing and invalid bearer rejection, client-side expiration, owner-scoped API and report access, exact decimal validation, registration response confidentiality, CORS allowlisting, CSRF enforcement outside the bearer API, CSV formula escaping, sanitized errors, and exclusion of server secrets from the browser build. The browser token stays in memory. Logout clears it in the client and issued tokens expire under the existing stateless contract. [Security design](security.md) · [OWASP REST Security](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html)
 
 The browser suite used isolated databases created on the existing PostgreSQL service. The databases were removed after verification. The original records, credentials file, volume, Flyway history, and port `5433` matched the baseline. The scope of browser verification was Chromium. Deployment remains a separate milestone.
+
+## Release 1.0.0
+
+The release artifact is `backend/target/fintrack.jar`. The separate release Compose project serves the React bundle and `/api/v1` through NGINX, connects Spring Boot to PostgreSQL on a private network, and keeps a separate persistent volume. Container images use pinned base-image digests and runtime-only application credentials.
+
+| Acceptance check | Verified result |
+| --- | --- |
+| Frontend | Clean lockfile install, lint, TypeScript checking, 18 Vitest cases, and Vite production build passed. |
+| Backend | `clean test` and `clean package` each passed 169 tests. `-Ppostgres-integration verify` passed 169 standard and 162 PostgreSQL integration tests. |
+| Chromium | The 3 Playwright cases covered the protected workflow, owner isolation, HTTP security boundaries, and the five viewport sizes. The isolated release stack independently passed browser checks through NGINX for registration, login, financial routes and calculations, analytics, CSV/PDF, themes, and logout. |
+| Docker | Both images built and all three services became healthy. Verified SPA fallback, same-origin proxying, immutable asset caching, private database access, non-superuser app role, and no release secrets in the app image metadata, JavaScript, or backend logs. Flyway V1–V8 applied cleanly. |
+| Recovery | A `pg_dump` archive restored successfully into an empty test database with matching fixture and Flyway fingerprints. The release stack retained data across container recreation and became healthy again. |
+| Dependencies | npm audit reported zero vulnerabilities. OSV found no advisory matches for the 107 packaged Maven dependencies. The Docker frontend build used the trusted Yarn HTTPS registry with strict verification. |
+| GitHub Actions | Frontend and backend definitions passed `actionlint`, with GitHub-owned actions pinned to commit SHAs. Remote execution remains pending. |
+| Documentation | Verified relative links and anchors. The desktop dashboard, transaction history, and mobile dashboard screenshots came from the isolated release stack populated with synthetic data. |
+
+The original `fintrack-db` container, port `5433`, records, credentials file, `fintrack_data` volume, and Flyway checksums matched the baseline after acceptance. The disposable release resources were removed. [Roadmap](roadmap.md#phase-10-task-record) · [Release notes](release-notes.md) · [Deployment guide](deployment-guide.md)
