@@ -14,7 +14,7 @@ git switch -c docs/local-setup
 
 1. Review the affected configuration, existing implementation, and tests. Keep changes scoped to one understandable outcome and follow nearby formatting.
 2. Add or update tests for changed behavior, including validation, owner isolation, and money calculations when relevant. Use synthetic data.
-3. Run the checks in the [testing strategy](docs/testing-strategy.md). Typical frontend checks are `npm.cmd run lint` and `npm.cmd run build` from `frontend/`. Run `.\mvnw.cmd clean test` from `backend/` and the opt-in PostgreSQL suite for database changes.
+3. From `frontend/`, run `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test`, and `npm.cmd run build`. Run the Maven suites from `backend/` and the isolated Playwright runner for workflow changes. For Docker changes, use the separate release project. [Testing strategy](docs/testing-strategy.md) · [Release verification](docs/deployment-guide.md)
 4. Update setup, API, security, or architecture documentation affected by the change. Label proposals clearly and check relative links.
 5. Review the staged diff for unrelated changes and sensitive information. Keep database passwords, signing material, private keys, actual `.env` files, and personal financial data out of Git.
 
