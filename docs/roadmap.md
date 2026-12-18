@@ -13,7 +13,7 @@ The task ranges organize development milestones. Scope and acceptance criteria g
 | 7. Financial Management UI | 61–70 | Completed | Dashboard, accounts, transactions, categories, monthly budgets, and savings goals are verified against the live API. |
 | 8. Advanced Frontend Features | 71–80 | Completed | Verified responsive analytics, date-range filters, precise tooltips, and profile-backed theme preferences. |
 | 9. Reporting and Quality Assurance | 81–90 | Completed | Verified the full owner workflow, cross-user isolation, CSV and PDF exports, five viewport sizes, accessibility checks, and dependency advisories. |
-| 10. DevOps and Release | 91–100 | Local acceptance complete, remote CI pending | The isolated release stack and operational documentation are verified locally. The frontend and backend workflow definitions await their first GitHub Actions run. |
+| 10. DevOps and Release | 91–100 | Local acceptance complete, backend CI rerun pending | The isolated release stack and operational documentation are verified locally. Hosted frontend CI passed. Hosted backend CI awaits verification of the corrected Java action pin. |
 
 ## Phase 1 task record
 
@@ -86,11 +86,11 @@ Vitest and React Testing Library cover frontend validation and session behavior.
 | 92 | Multi-stage frontend image with NGINX, SPA fallback, and asset caching | Completed |
 | 93 | Separate release Compose project with private PostgreSQL networking and startup dependencies | Completed |
 | 94 | Production profile, least-privilege database login, persistent storage, and image secret checks | Completed |
-| 95 | Frontend CI workflow with lockfile install, lint, TypeScript, tests, and build | Pending first GitHub run. Workflow passed static validation and its checks passed locally. |
-| 96 | Java 21 backend CI workflow with isolated PostgreSQL, tests, and JAR packaging | Pending first GitHub run. Workflow passed static validation and the Maven suites passed locally. |
+| 95 | Frontend CI workflow with lockfile install, lint, TypeScript, tests, and build | Hosted checks passed, including 18 tests. Final sign-off awaits Task 96. [Frontend run](https://github.com/sanudathejan/fintrack-personal-finance-manager/actions/runs/50267015846) |
+| 96 | Java 21 backend CI workflow with isolated PostgreSQL, tests, and JAR packaging | Hosted setup failed because GitHub could not resolve the Java action SHA. The corrected pin needs a new hosted run. [Backend run](https://github.com/sanudathejan/fintrack-personal-finance-manager/actions/runs/50267015691) |
 | 97 | Developer, API, architecture, database, security, environment, testing, user, and troubleshooting documentation | Completed |
 | 98 | Local release operations, health checks, backup recovery, and persistence across container recreation | Completed |
 | 99 | 1.0.0 release notes, verified screenshots, and portfolio README | Completed |
 | 100 | Local full-stack acceptance, dependency checks, and documentation link review | Completed |
 
-The release review retained the verified completion records for tasks 01–90 and verified eight Phase 10 tasks locally. **98 of 100 tasks are complete.** Tasks 95 and 96 require actual GitHub Actions results after the repository owner pushes the workflow files. A hosted deployment was outside the milestone scope. [Release verification](implementation-progress.md#release-100) · [Release notes](release-notes.md)
+The release review retained the verified completion records for tasks 01–90 and verified eight Phase 10 tasks locally. **98 of 100 tasks are complete.** Tasks 95 and 96 receive joint sign-off after both hosted workflows pass. The repository owner needs to push the corrected backend workflow and verify the new run. [Release verification](implementation-progress.md#release-100) · [Release notes](release-notes.md)
