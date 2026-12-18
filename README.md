@@ -91,7 +91,7 @@ npm.cmd run dev
 | `backend/` | `.\mvnw.cmd clean test`, `.\mvnw.cmd clean package`, `.\mvnw.cmd -Ppostgres-integration verify` with the local database environment |
 | `frontend/` with a packaged backend | `npm.cmd run test:e2e` against a temporary PostgreSQL database |
 
-On macOS or Linux, use `npm` and `./mvnw`. CI workflow files are configured. The verification record distinguishes local checks from remote CI execution. [Testing guide](docs/testing-strategy.md) · [Implementation progress](docs/implementation-progress.md)
+On macOS or Linux, use `npm` and `./mvnw`. Hosted frontend CI passed. Hosted backend CI stopped during job setup, and the corrected Java action pin awaits a new GitHub Actions run. [Frontend run](https://github.com/sanudathejan/fintrack-personal-finance-manager/actions/runs/50267015846) · [Backend run](https://github.com/sanudathejan/fintrack-personal-finance-manager/actions/runs/50267015691) · [Testing guide](docs/testing-strategy.md)
 
 ## Guides and limitations
 
