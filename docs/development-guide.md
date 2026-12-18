@@ -30,7 +30,7 @@ Set-Location fintrack-personal-finance-manager
 
 ## Start and stop the application
 
-Start the backend from the root using the [Docker guide's Node env-file launcher](docker-database-setup.md#run-the-backend-and-integration-test), or supply `DB_URL`, `DB_USER`, and `DB_PASSWORD` to PowerShell or an IDE run configuration. Set `SPRING_PROFILES_ACTIVE` to `local` and run from `backend/`.
+Start the backend from the root using the [Docker guide's Node env-file launcher](docker-database-setup.md#run-the-backend-and-integration-test), or supply `DB_URL`, `DB_USER`, `DB_PASSWORD`, and `JWT_SECRET` to PowerShell or an IDE run configuration. Set `SPRING_PROFILES_ACTIVE` to `local` and run from `backend/`.
 
 ```powershell
 .\mvnw.cmd spring-boot:run
@@ -52,14 +52,14 @@ Use `Ctrl+C` in the two app terminals to stop Vite and Spring Boot. To stop only
 | Location | Use |
 | --- | --- |
 | `frontend/src/` | React entry point, welcome screen, and Tailwind theme. The `config/` and `utils/` directories hold validated environment access and `cn()`. |
-| `backend/src/main/java/com/fintrack/` | Spring Boot entry point, configuration, entities, enums, repositories, and registration DTOs. Application controllers and services are planned. |
+| `backend/src/main/java/com/fintrack/` | Spring Boot entry point, configuration, entities, enums, repositories, DTOs, services, and REST controllers. |
 | `backend/src/main/resources/` | Application configuration and Spring profiles. Future Flyway migrations belong in `db/migration/`. |
 | `backend/src/test/` | JUnit tests, H2 configuration, and the opt-in PostgreSQL integration test. |
 | `docs/` | Operational setup, architecture, and proposed product contracts. |
 
 - Use PascalCase for React components and Java types, camelCase for functions and variables, and lowercase package names. Follow nearby formatting. Frontend code uses single quotes and two-space indentation. Java code uses tabs in the existing sources.
 - Keep TypeScript interfaces and Zod schemas close to their boundary. Use configured Tailwind tokens and `cn()` when composing class names.
-- Follow [planned REST conventions](api-documentation.md) for JSON naming, DTO validation, pagination, error responses, and resource ownership. Keep business rules in services and persistence details in repositories.
+- Follow [REST conventions](api-documentation.md) for JSON naming, DTO validation, pagination, error responses, and resource ownership. Keep business rules in services and persistence details in repositories.
 - Add versioned Flyway migrations with descriptive names once migration work starts, for example `V1__create_users.sql`. Review SQL against PostgreSQL, validate upgrades, and leave applied shared migrations intact. Standard tests use H2 for smoke coverage and the opt-in suite checks real PostgreSQL.
 - Store secrets in ignored environment files, the process environment, or a secret manager. Keep `VITE_` values public and use placeholder examples. [Secret handling](security.md)
 
