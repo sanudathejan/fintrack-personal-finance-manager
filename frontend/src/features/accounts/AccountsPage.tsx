@@ -3,7 +3,7 @@ import { ArrowUpRight, Landmark, Pencil, PiggyBank, Plus, Trash2, Wallet } from 
 import { Button, ButtonLink } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Dialog } from '../../components/ui/Dialog'
-import { ErrorNotice, Loading } from '../../components/ui/Feedback'
+import { ErrorNotice, LoadingSkeleton } from '../../components/ui/Feedback'
 import { SelectField } from '../../components/ui/SelectField'
 import { TextField } from '../../components/ui/TextField'
 import { labelFor, money } from '../ledger/format'
@@ -62,7 +62,7 @@ export function AccountsPage() {
           {accountTypes.map((value) => <option key={value} value={value}>{labelFor(value)}</option>)}
         </SelectField>
       </div>
-      {result.loading && <Card><Loading label="Loading accounts…" /></Card>}
+      {result.loading && <LoadingSkeleton label="Loading accounts…" />}
       {result.failed && <ErrorNotice message="Accounts could not be loaded." retry={result.refresh} />}
       {result.data?.length === 0 && <Card><p className="font-semibold">{type ? 'No ' + type.toLowerCase() + ' accounts' : 'No accounts yet'}</p>
         <p className="mt-1 text-sm text-muted">{type ? 'Choose another account type or add an account.' : 'Add a bank, cash, or savings account to start tracking your money.'}</p></Card>}
