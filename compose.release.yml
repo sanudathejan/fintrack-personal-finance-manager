@@ -1,0 +1,65 @@
+name: fintrack-release
+
+services:
+  database:
+    image: postgres:17.12@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${FINTRACK_RELEASE_POSTGRES_PASSWORD:?Set a unique release database administrator password}
+      FINTRACK_APP_DB_PASSWORD: ${FINTRACK_RELEASE_DB_PASSWORD:?Set a unique release application database password}
+    volumes:
+      - release-data:/var/lib/postgresql/data
+      - ./docker/release/init.sql:/docker-entrypoint-initdb.d/10-fintrack.sql:ro
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "fintrack", "-d", "fintrack"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 5s
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://database:5432/fintrack
+      DB_USER: fintrack
+      DB_PASSWORD: ${FINTRACK_RELEASE_DB_PASSWORD:?Set a unique release application database password}
+      JWT_SECRET: ${FINTRACK_RELEASE_JWT_SECRET:?Set a Base64 encoded 32-byte signing key}
+      CORS_ALLOWED_ORIGINS: ${FINTRACK_RELEASE_HTTPS_ORIGIN:?Set an exact HTTPS origin for production configuration}
+    depends_on:
+      database:
+        condition: service_healthy
+    networks: [edge, data]
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NPM_REGISTRY: ${FINTRACK_RELEASE_NPM_REGISTRY:-https://registry.npmjs.org/}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${FINTRACK_RELEASE_PORT:-8088}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [edge]
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+networks:
+  edge:
+  data:
+    internal: true
+
+volumes:
+  release-data:
