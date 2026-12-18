@@ -10,6 +10,24 @@ $env:JWT_SECRET = [Convert]::ToBase64String([System.Security.Cryptography.Random
 
 Start the application using the [existing local launch command](docker-database-setup.md#run-the-backend-and-integration-test). The existing database and credentials are reused. Keep signing keys in backend configuration.
 
+## Financial workspace
+
+| Browser route | Backend behavior |
+| --- | --- |
+| `/dashboard` | Reads the selected month’s dashboard, a six-month income and expense trend, and monthly expense totals by category. The total account balance spans all dates. Budget and savings summaries are read-only. |
+| `/transactions` | Lists owner-scoped transactions with server-side filtering, sorting, and pagination. Filters are reflected in the browser URL. Account history links preselect `accountId`. The **Before date** is exclusive. |
+| `/accounts` | Creates, updates, and deletes accounts and shows the balance returned by the backend alongside the opening balance. Accounts referenced by transactions return `409` on deletion. |
+| `/categories` | Displays the owner’s income and expense categories, including any defaults provisioned during signup. Editing preserves the category type. Deleting a category referenced by transactions or budgets returns `409`. |
+| `/budgets` | Manages expense-category budgets by month. Limits are planning targets. Actual expenses may exceed them. Spending, remaining amounts, usage percentages, and status come from the backend. |
+| `/goals` | Manages savings goals and pages through contribution history. Contributions record progress and leave accounts and transactions untouched. A goal with history returns `409` on deletion. |
+| `/analytics` | Reads monthly income, expenses, cash flow, and income or expense categories for one date range. Tooltips and data tables show the exact decimal values returned by the API. |
+| `/reports` | Downloads authenticated CSV and PDF files using a shared date range. The browser uses the server-provided filename when available. |
+| `/settings` | Updates the display name and persists the selected theme through `PATCH /users/me`. Email and ledger currency are shown for reference. The header theme selector updates the same preference. |
+
+The workspace sends monetary inputs as decimal strings and renders authoritative totals from the API. Chart coordinates use numeric approximations for rendering. Exact trend values are available under **View exact chart values**. Protected requests use the existing bearer session. After a mutation the current list reloads, and opening the dashboard fetches fresh summaries.
+
+To exercise the production frontend against the local backend directly, set `VITE_API_BASE_URL=http://localhost:8080/api/v1` before building and serve the bundle on `http://localhost:5173`. The default production build uses `/api/v1` and expects the API on the same origin. Serve `index.html` for browser routes such as `/transactions`.
+
 ## Authentication and profile
 
 | Method and path | Request | Success |
