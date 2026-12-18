@@ -3,7 +3,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Dialog } from '../../components/ui/Dialog'
-import { ErrorNotice, Loading } from '../../components/ui/Feedback'
+import { ErrorNotice, LoadingSkeleton } from '../../components/ui/Feedback'
 import { SelectField } from '../../components/ui/SelectField'
 import { TextField } from '../../components/ui/TextField'
 import { labelFor } from '../ledger/format'
@@ -92,7 +92,7 @@ export function CategoriesPage() {
           {directions.map((direction) => <option key={direction} value={direction}>{labelFor(direction)}</option>)}
         </SelectField>
       </div>
-      {result.loading && <Card><Loading label="Loading categories…" /></Card>}
+      {result.loading && <LoadingSkeleton label="Loading categories…" />}
       {result.failed && <ErrorNotice message="Categories could not be loaded." retry={result.refresh} />}
       {matches && directions.filter((direction) => !type || direction === type).map((direction) => {
         const rows = matches.filter((category) => direction === category.type)
