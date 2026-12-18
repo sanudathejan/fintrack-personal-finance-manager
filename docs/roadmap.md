@@ -6,13 +6,13 @@ The task ranges organize development milestones. Scope and acceptance criteria g
 | --- | --- | --- | --- |
 | 1. Project Initialization | 01–10 | Completed | A developer can start the frontend, backend, and isolated database, run both Maven suites, and follow accurate project documentation. |
 | 2. Database Development | 11–20 | Completed | Versioned PostgreSQL migrations, entities, and repositories enforce ownership and relational integrity. Clean install and upgrade paths are verified. |
-| 3. Authentication and Security | 21–30 | In progress | Registration, login, and session behavior are documented and tested. Credentials and signing material remain private, and unauthorized access is rejected. |
-| 4. Core Financial Backend | 31–40 | Planned | Owner-scoped accounts, categories, and transactions have validated REST contracts and accurate balance calculations. |
-| 5. Advanced Backend Features | 41–50 | Planned | Budgets, savings goals, contributions, and financial aggregations have verified business rules and consistent error behavior. |
-| 6. Frontend Foundation | 51–60 | Planned | Application routing, layouts, API access, and authentication state support responsive and consistent navigation. |
-| 7. Financial Management UI | 61–70 | Planned | Account, transaction, budget, and goal workflows handle validation, success, empty states, and errors using the real API. |
-| 8. Advanced Frontend Features | 71–80 | Planned | Dashboard and analytics views present consistent totals, usable filtering, and accessible responsive charts and preferences. |
-| 9. Reporting and Quality Assurance | 81–90 | Planned | CSV and PDF reports reconcile with application totals. End-to-end, accessibility, security, and regression checks cover release workflows. |
+| 3. Authentication and Security | 21–30 | Completed | Registration, login, and session behavior are documented and tested. Credentials and signing material remain private, and unauthorized access is rejected. |
+| 4. Core Financial Backend | 31–40 | Completed | Owner-scoped accounts, categories, and transactions have validated REST contracts and accurate balance calculations. |
+| 5. Advanced Backend Features | 41–50 | Completed | Budgets, savings goals, contributions, and financial aggregations have verified business rules and consistent error behavior. |
+| 6. Frontend Foundation | 51–60 | Completed | Responsive navigation, live registration and login, protected routes, themes, and a backend-powered dashboard were verified in Chrome. |
+| 7. Financial Management UI | 61–70 | Completed | Dashboard, accounts, transactions, categories, monthly budgets, and savings goals are verified against the live API. |
+| 8. Advanced Frontend Features | 71–80 | Completed | Verified responsive analytics, date-range filters, precise tooltips, and profile-backed theme preferences. |
+| 9. Reporting and Quality Assurance | 81–90 | In progress | Authenticated CSV and PDF downloads were verified with owner-scoped data. Release-wide quality assurance remains open. |
 | 10. DevOps and Release | 91–100 | Planned | CI and release pipelines validate the product and document secure deployment, observability, backups, and recovery. |
 
 ## Phase 1 task record
@@ -53,4 +53,23 @@ Phase 2 acceptance verified all seven core tables, entities, and repositories, t
 | --- | --- | --- |
 | 21 | Registration request and response DTOs | Completed |
 
-Task 22 covers password encoding. Registration and login services, JWT handling, and authentication endpoints remain planned. [Authentication contract](authentication-contract.md)
+Tasks 22–30 cover Argon2id password encoding, registration, login, JWT authentication, and protected profile and logout endpoints. The Maven suites and packaged backend verified the authentication workflow. [Authentication contract](authentication-contract.md)
+
+## Backend verification record
+
+| Tasks | Verified scope | Status |
+| --- | --- | --- |
+| 31–40 | Accounts, categories, transactions, balance calculations, filters, pagination, and owner scoping | Completed |
+| 41–50 | Budgets, savings goals and contributions, dashboard, and analytics | Completed |
+| 81–82 | CSV and PDF report endpoints and agreement with financial totals | Completed |
+| 87–88 | Maven verification and packaged-backend HTTP workflows against PostgreSQL | Completed |
+
+The backend verification record gives the Maven and HTTP results. [Implementation progress](implementation-progress.md)
+
+## Phase 6 verification record
+
+Tasks 51–60 deliver the React Router foundation, shared UI components, public landing and authentication pages, the protected workspace layout, a centralized Axios client, in-memory bearer sessions, light/dark/system themes, and a dashboard backed by `GET /api/v1/dashboard`. Chrome verified signup, login, dashboard access, and logout at desktop and mobile widths. Frontend lint and the production build passed. [Implementation progress](implementation-progress.md#frontend-foundation)
+
+## Advanced frontend verification
+
+The workspace now includes budgets, savings goals and contribution history, financial analytics, report downloads, and settings. The live browser tests verified derived values, ownership, downloadable file contents, and settings persistence. Release-wide quality assurance and deployment remain separate milestones. [Implementation progress](implementation-progress.md#advanced-financial-frontend)
