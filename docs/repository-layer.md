@@ -4,7 +4,7 @@ Spring Boot discovers the seven Spring Data JPA interfaces in `com.fintrack.repo
 
 ```mermaid
 flowchart LR
-    C["REST controllers (planned)"] --> S["Application services (planned)"]
+    C["REST controllers"] --> S["Application services"]
     S --> R["Spring Data JPA repositories (implemented)"]
     R --> E["JPA entities (existing)"]
     E --> P["PostgreSQL schema (existing)"]
@@ -25,15 +25,15 @@ flowchart LR
 - **User email.** Callers normalize with `strip().toLowerCase(Locale.ROOT)`, matching the `User` constructor. Exact equality can use the unique email index.
 - **Account and category names.** Callers strip surrounding whitespace as the entity constructors do. The database compares `lower(name)` to `lower(:name)` under its collation, matching the expression indexes. Category name existence requires both owner and `TransactionType`. Treat existence checks as advisory during concurrent writes and handle the database unique constraint at the service boundary.
 - **Budgets.** Supply the first calendar day as a `LocalDate`. The entity canonicalizes its input on construction, and repository queries compare the supplied month exactly. PostgreSQL continues enforcing the expense-only category constraint.
-- **Ownership.** Future services must derive the owner UUID from the authenticated identity and use owner-scoped queries for reads. They must check ownership before mutations and control transaction boundaries. Inherited methods such as `findById`, `findAll`, and `deleteById` perform unscoped operations. Contribution queries check the goal's `user.id` as part of the query. Repository methods are internal and require service-layer authorization before use from a request. [Security architecture](security.md)
+- **Ownership.** Services derive the owner UUID from the authenticated identity, use scoped reads, check ownership before mutations, and control transaction boundaries. Inherited methods such as `findById`, `findAll`, and `deleteById` perform unscoped operations. Contribution queries check the goal's `user.id` as part of the query. Repository methods are internal and require service-layer authorization before use from a request. [Security architecture](security.md)
 
 ## Pagination, dates, and amounts
 
-Use an unsorted `Pageable` for the defined transaction, goal, and contribution orders. The fixed UUID tie-breaker makes pages deterministic within the same dataset. `Page` provides total rows and pages for the same owner and filters. Future services will validate page sizes and any supported sorting input. User-facing history should be bounded. Query methods preserve lazy mappings and use no collection fetch joins. Future DTO reads can use targeted projections or fetch plans if profiling shows repeated association reads.
+Use an unsorted `Pageable` for the defined transaction, goal, and contribution orders. The fixed UUID tie-breaker makes pages deterministic within the same dataset. `Page` provides total rows and pages for the same owner and filters. Services validate page sizes and allowlist transaction orderings. User-facing history should be bounded. Query methods preserve lazy mappings and use no collection fetch joins. Future DTO reads can use targeted projections or fetch plans if profiling shows repeated association reads.
 
 Transaction history accepts a required owner and optional account, category, direction, start date, and end date. Supply null to omit a filter. Date ranges use the business date with an inclusive start and exclusive end. For example, query a month using the first day of that month and the first day of the next month. The category-and-type and owner-and-type sums require both bounds. Account-and-type sums cover all dates.
 
-Financial sums return `BigDecimal`. Empty aggregates return numeric zero without a fixed scale. A sum may exceed the precision of an individual stored amount. The repository returns raw totals for future business calculations, including balances, budget usage, and savings progress.
+Financial sums return `BigDecimal`. Empty aggregates return numeric zero without a fixed scale. A sum may exceed the precision of an individual stored amount. Services use grouped projections and exact repository totals for balances, budgets, savings progress, and analytics. Reports fetch bounded transaction rows and their account and category names. [Integration reference](backend-integration.md)
 
 ## Index alignment and verification
 
