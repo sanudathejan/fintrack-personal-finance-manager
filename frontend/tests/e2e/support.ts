@@ -12,16 +12,17 @@ export function fixture(name: string) {
 export type Fixture = ReturnType<typeof fixture>
 
 export async function apiIdentity(request: APIRequestContext, identity: Fixture) {
-  const registered = await request.post(apiBase + '/auth/register', { data: identity })
+  const headers = { Connection: 'close' }
+  const registered = await request.post(apiBase + '/auth/register', { data: identity, headers })
   expect(registered.status()).toBe(201)
-  const login = await request.post(apiBase + '/auth/login', { data: { email: identity.email, password: identity.password } })
+  const login = await request.post(apiBase + '/auth/login', { data: { email: identity.email, password: identity.password }, headers })
   expect(login.status()).toBe(200)
   const { accessToken } = await login.json() as { accessToken: string }
   return { Authorization: 'Bearer ' + accessToken }
 }
 
 export async function signIn(page: Page, identity: Fixture) {
-  await page.goto('/login')
+  if (new URL(page.url()).pathname !== '/login') await page.goto('/login')
   await page.getByLabel('Email', { exact: true }).fill(identity.email)
   await page.getByLabel('Password', { exact: true }).fill(identity.password)
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
