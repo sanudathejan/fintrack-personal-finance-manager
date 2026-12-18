@@ -1,0 +1,3 @@
+# Docker executes this helper inside Linux even when the source is on Windows.
+backend/docker-healthcheck.sh text eol=lf
+backend/mvnw text eol=lf
