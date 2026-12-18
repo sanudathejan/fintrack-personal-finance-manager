@@ -51,7 +51,8 @@ Use `Ctrl+C` in the two app terminals to stop Vite and Spring Boot. To stop only
 
 | Location | Use |
 | --- | --- |
-| `frontend/src/` | React entry point, welcome screen, and Tailwind theme. The `config/` and `utils/` directories hold validated environment access and `cn()`. |
+| `frontend/src/` | React layout, public routes, protected financial workspace, and Tailwind theme. `features/` owns feature-specific UI and API clients. |
+| `frontend/tests/` | Vitest component and validation cases, plus Playwright end-to-end scenarios. |
 | `backend/src/main/java/com/fintrack/` | Spring Boot entry point, configuration, entities, enums, repositories, DTOs, services, and REST controllers. |
 | `backend/src/main/resources/` | Application configuration and Spring profiles. Future Flyway migrations belong in `db/migration/`. |
 | `backend/src/test/` | JUnit tests, H2 configuration, and the opt-in PostgreSQL integration test. |
@@ -87,5 +88,7 @@ powershell -NoProfile -Command {
 ```
 
 Use the wrapper's normal HTTPS endpoints and trusted certificates for Maven. Do not disable certificate verification or send credentials to an unapproved mirror.
+
+Use `compose.release.yml` for a production-profile release smoke test. The local PostgreSQL-only service uses `docker-compose.yml`. Each stack keeps independent settings and a separate volume. [Release guide](deployment-guide.md) · [Troubleshooting guide](troubleshooting.md)
 
 [Testing commands](testing-strategy.md) · [Contributing](../CONTRIBUTING.md)
