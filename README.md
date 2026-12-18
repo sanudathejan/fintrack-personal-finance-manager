@@ -1,111 +1,104 @@
-# FinTrack – Personal Finance Manager
+# FinTrack — Personal Finance Manager
 
-> Track smarter. Spend better.
+**Track smarter. Spend better.**
 
-![React 19](https://img.shields.io/badge/React-19-087EA4)
-![TypeScript 7](https://img.shields.io/badge/TypeScript-7-3178C6)
-![Spring Boot 4](https://img.shields.io/badge/Spring%20Boot-4-3F8624)
-![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-336791)
-[![MIT License](https://img.shields.io/badge/License-MIT-65758B)](LICENSE)
+FinTrack 1.0.0 is a full-stack portfolio MVP for tracking spending, planning monthly budgets, and saving toward goals. Each user has a private ledger with balances and reports calculated by the backend.
 
-FinTrack is a personal finance manager in development. It is designed to bring income, expenses, budgets, and savings goals into one view. Phase 1 is complete with a verified local development stack and documented product designs.
+![FinTrack dashboard showing synthetic balances, spending, and income trends](docs/screenshots/dashboard.jpg)
 
-## Current functionality
+| Workspace | Mobile |
+| --- | --- |
+| ![FinTrack transaction filters and history with synthetic entries](docs/screenshots/transactions.jpg) | <img src="docs/screenshots/mobile.jpg" width="220" alt="FinTrack mobile dashboard with synthetic balances"> |
 
-- Responsive React welcome screen, Tailwind design tokens, and validated public frontend settings.
-- Spring Boot backend with a public health endpoint, local-only Swagger and OpenAPI, configuration profiles, CORS, and CSRF protection.
-- A PostgreSQL Compose service with loopback binding and persistent storage. The backend connects through HikariCP and Flyway has initialized its migration history.
-- Standard H2-based backend tests and a separately activated real PostgreSQL smoke test.
+The screenshots are from the running application and contain synthetic data.
 
-The backend provides registration and login, owner-scoped accounts and categories, income and expense tracking, monthly budgets, savings goals, dashboard data, analytics, and CSV and PDF reports. The React frontend is ready for feature integration. [API catalog](docs/api-documentation.md) · [Frontend integration](docs/backend-integration.md)
+## Features
+
+- Register and sign in with Argon2id password protection and short-lived bearer sessions.
+- Manage bank, cash, and savings accounts, income and expense categories, and transactions.
+- Search, filter, sort, and page through the ledger. See balances and monthly cash flow.
+- Track budget utilization and savings contributions, and compare monthly or category trends.
+- Export a date range as CSV or PDF. Edit your display name and choose light, dark, or system appearance.
 
 ## Stack and architecture
 
-| Tier | Technology |
+| Layer | Technology |
 | --- | --- |
-| Frontend | React 19.3.1, TypeScript 7.0.2, Vite 8.4.1, Tailwind CSS 4.3.5 |
-| Backend | Java 21, Spring Boot 4.2.0, Spring Security, Spring Data JPA, Maven Wrapper 3.10.2 |
-| Data | PostgreSQL 17.12, HikariCP, Flyway |
-| Local development and tests | Docker Compose for PostgreSQL, JUnit and H2 for standard backend tests, and Failsafe for the PostgreSQL smoke test |
+| Browser | React 19, TypeScript, Vite, Tailwind CSS v4, React Router, Axios, React Hook Form, Zod, Recharts |
+| API | Java 21, Spring Boot, Spring Security, Spring Data JPA, Maven Wrapper |
+| Database | PostgreSQL 17 and Flyway |
+| Operations | Docker Compose, NGINX, and GitHub Actions workflow definitions |
+| Verification | JUnit, Vitest, React Testing Library, Playwright, and axe |
 
-React and Spring Boot run on the host. Spring Boot uses JDBC to connect to a loopback-published PostgreSQL service in Docker. The frontend integration uses `/api/v1`. [Architecture and diagrams](docs/architecture.md)
-
-```text
-fintrack-personal-finance-manager/
-├── frontend/           React application
-├── backend/            Spring Boot application and Maven Wrapper
-├── docs/               Setup guides and planned designs
-├── docker-compose.yml  Local PostgreSQL service
-└── .env.example        Backend and Compose configuration template
+```mermaid
+flowchart LR
+    Browser["React browser app"] -->|"HTTP on loopback or HTTPS through ingress"| Web["NGINX static files and SPA routing"]
+    Web -->|"Same-origin /api/v1"| API["Spring Boot and Spring Security"]
+    API -->|"JDBC on private network"| DB[("PostgreSQL 17")]
+    DB --> Store[("Release data volume")]
 ```
 
-## Quick start
+```mermaid
+erDiagram
+    USERS ||--o{ ACCOUNTS : owns
+    USERS ||--o{ CATEGORIES : owns
+    USERS ||--o{ TRANSACTIONS : records
+    USERS ||--o{ BUDGETS : defines
+    USERS ||--o{ SAVINGS_GOALS : sets
+    ACCOUNTS ||--o{ TRANSACTIONS : contains
+    CATEGORIES ||--o{ TRANSACTIONS : classifies
+    CATEGORIES ||--o{ BUDGETS : scopes
+    SAVINGS_GOALS ||--o{ SAVINGS_CONTRIBUTIONS : receives
+```
 
-Install Git, JDK 21, Node.js 24 with npm, and Docker Desktop with a Linux engine. The verified setup used Java 21.0.13.1, Node.js 24.11.1, npm 11.7.0, Docker Engine 29.9.3, and Compose 5.7.1. Set `JAVA_HOME` to JDK 21 before running the wrapper.
+[Architecture](docs/architecture.md) · [Database schema](docs/database-design.md) · [Ownership constraints](docs/database-integrity.md)
+
+## Start the release stack
+
+Install Docker with Compose and generate the ignored `.env.release` file following the deployment guide. Keep three separate secret values for PostgreSQL administration, the application login, and JWT signing. [Deployment setup](docs/deployment-guide.md#start-the-release-stack) · [Variable reference](docs/environment-configuration.md#release-compose-variables)
 
 ```powershell
-git clone https://github.com/sanudathejan/fintrack-personal-finance-manager.git
-Set-Location fintrack-personal-finance-manager
+docker compose --env-file .env.release -f compose.release.yml up --build --wait
 ```
 
-1. Follow the [database guide](docs/docker-database-setup.md) to create the ignored root `.env` with a random database password if it is absent. Copy `frontend/.env.example` to `frontend/.env.local` only if you need overrides and the destination does not exist.
-2. The verified developer configuration uses `DB_PORT=5433` and `DB_URL=jdbc:postgresql://localhost:5433/fintrack` because another PostgreSQL process occupies `5432`. The tracked example uses `5432`. Choose a free port and keep the JDBC URL in sync with the mapping.
-3. From the root, run the following and wait for `fintrack-db` to report healthy.
+Open [FinTrack](http://localhost:8088). The API is under `/api/v1` on the same origin, and [web health](http://localhost:8088/healthz) checks NGINX. The release stack has its own persistent database volume. Its PostgreSQL service has no published port. Stop the stack with `docker compose --env-file .env.release -f compose.release.yml down`. The release volume is retained.
 
-   ```powershell
-   docker compose config --quiet
-   docker compose up -d postgres
-   docker compose ps
-   ```
+## Run in development
 
-4. Start the backend with the `local` profile using the [root env-file launcher](docs/docker-database-setup.md#run-the-backend-and-integration-test). If you already supplied backend variables to your PowerShell or IDE run configuration, run `.\mvnw.cmd spring-boot:run` from `backend/`. Compose reads the root `.env` for interpolation. Spring Boot receives its values through the backend process environment.
-5. In a separate terminal, run the frontend.
+Install JDK 21, Node.js 24, and Docker. Set `JAVA_HOME` to JDK 21. Follow the database guide to create the ignored root `.env`, start the PostgreSQL-only Compose service, and launch Spring Boot with the `local` profile. The verified development database uses host port `5433`. [Developer setup](docs/development-guide.md) · [Database commands](docs/docker-database-setup.md#run-the-backend-and-integration-test)
 
-   ```powershell
-   Set-Location frontend
-   npm.cmd ci
-   npm.cmd run dev
-   ```
+In a separate terminal, work from the repository root.
 
-| Local address | Purpose |
+```powershell
+Set-Location frontend
+npm.cmd ci
+npm.cmd run dev
+```
+
+| Address | Purpose |
 | --- | --- |
-| [Frontend](http://localhost:5173) | Vite dev server |
-| [Backend health](http://localhost:8080/actuator/health) | Public backend readiness check |
-| [Swagger UI](http://localhost:8080/swagger-ui/index.html) | Interactive documentation with the explicit `local` profile |
-| [OpenAPI JSON](http://localhost:8080/v3/api-docs) | Generated backend documentation with the explicit `local` profile |
+| [localhost:5173](http://localhost:5173) | Vite development app |
+| [localhost:8080/actuator/health](http://localhost:8080/actuator/health) | Development backend health |
+| [Swagger UI](http://localhost:8080/swagger-ui/index.html) | Interactive API reference under the `local` profile |
 
-Use `Ctrl+C` to stop each app. Use `docker compose stop postgres` to stop the database and preserve its volume. On macOS or Linux, use `npm` instead of `npm.cmd` and `./mvnw` instead of `.\mvnw.cmd`.
+[REST API](docs/api-documentation.md) · [Authentication contract](docs/authentication-contract.md) · [Frontend integration](docs/backend-integration.md)
 
-## Verification
+## Verify
 
-| From | Command |
+| Directory | Commands |
 | --- | --- |
-| `frontend/` | `npm.cmd run lint` and `npm.cmd run build` |
-| `backend/` | `.\mvnw.cmd clean test` and `.\mvnw.cmd clean package` |
-| `backend/` with a healthy PostgreSQL service and backend environment supplied | `.\mvnw.cmd -Ppostgres-integration verify` |
+| `frontend/` | `npm.cmd ci`, `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test`, `npm.cmd run build` |
+| `backend/` | `.\mvnw.cmd clean test`, `.\mvnw.cmd clean package`, `.\mvnw.cmd -Ppostgres-integration verify` with the local database environment |
+| `frontend/` with a packaged backend | `npm.cmd run test:e2e` against a temporary PostgreSQL database |
 
-The standard Maven suite runs 169 tests without Docker. The PostgreSQL profile adds 162 integration tests covering Flyway, health, repository queries, and authenticated HTTP workflows including reports. [Verification results](docs/implementation-progress.md) · [Development troubleshooting](docs/development-guide.md)
+On macOS or Linux, use `npm` and `./mvnw`. CI workflow files are configured. The verification record distinguishes local checks from remote CI execution. [Testing guide](docs/testing-strategy.md) · [Implementation progress](docs/implementation-progress.md)
 
-## Documentation and roadmap
+## Guides and limitations
 
-| Guide | Contents |
-| --- | --- |
-| [Development guide](docs/development-guide.md) | Prerequisites, setup, conventions, and troubleshooting |
-| [Environment configuration](docs/environment-configuration.md) and [Docker database setup](docs/docker-database-setup.md) | Variables, profiles, database startup, and opt-in test commands |
-| [Architecture](docs/architecture.md) and [security](docs/security.md) | Current system boundaries and planned application design |
-| [Database design](docs/database-design.md) and [domain enumerations](docs/domain-enumerations.md) | Implemented schema, ownership constraints, and persisted enum values |
-| [Repository layer](docs/repository-layer.md) | Implemented owner-scoped queries, pagination, and monetary aggregates |
-| [Database performance](docs/database-performance.md) and [integrity](docs/database-integrity.md) | Index inventory, measured query plans, and ownership controls |
-| [API documentation](docs/api-documentation.md) | Operational endpoints and financial REST contracts |
-| [Authentication contract](docs/authentication-contract.md) | Registration, Argon2id policy, and bearer-token sessions |
-| [Testing strategy](docs/testing-strategy.md) | Existing verification and planned test coverage |
-| [Frontend dependencies](docs/frontend-dependencies.md) and [backend dependencies](docs/backend-dependencies.md) | Library roles and dependency management |
-| [Roadmap](docs/roadmap.md) and [contribution guide](CONTRIBUTING.md) | Phase milestones and contribution workflow |
+[User guide](docs/user-guide.md) · [Development](docs/development-guide.md) · [Deployment and recovery](docs/deployment-guide.md) · [Security](docs/security.md) · [Troubleshooting](docs/troubleshooting.md) · [Release notes](docs/release-notes.md) · [Roadmap](docs/roadmap.md) · [Contributing](CONTRIBUTING.md)
 
-Phase 2 delivers the seven PostgreSQL tables, JPA entities and repositories, the three domain enums, and the verified index and ownership design. The backend also implements authentication, financial services, and reports. [Backend verification](docs/implementation-progress.md)
+FinTrack uses one LKR ledger per user and manual entries. Reloading the app requires sign-in. The MVP does not include bank synchronization, currency conversion, email verification, or password recovery. Hosted operation requires an HTTPS ingress and an operator-managed backup and monitoring policy. [Release limits](docs/release-notes.md#compatibility-and-limits)
 
-## Author and license
+**Author** · [Sanuda Thejan](https://github.com/sanudathejan)
 
-**Sanuda Thejan** · [GitHub](https://github.com/sanudathejan) · [Portfolio](https://sanudathejan.online)
-
-FinTrack is available under the [MIT License](LICENSE).
+**License** · [MIT](LICENSE)
