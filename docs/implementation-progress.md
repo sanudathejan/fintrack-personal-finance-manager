@@ -1,4 +1,4 @@
-# Backend implementation progress
+# FinTrack implementation progress
 
 The starting baseline was 165 standard tests and 155 PostgreSQL integration tests. Tasks 1–21 were complete.
 
@@ -8,4 +8,65 @@ The starting baseline was 165 standard tests and 155 PostgreSQL integration test
 | Core financial backend | 31–40 | Verified with 168 standard and 158 PostgreSQL tests |
 | Advanced financial backend | 41–50 | Verified with 168 standard and 160 PostgreSQL tests |
 | Backend reports | 81–82 | Verified with 168 standard and 161 PostgreSQL tests |
-| Backend service verification | 87–88 | HTTP workflow and final verification in progress |
+| Backend service verification | 87–88 | Verified with 169 standard and 162 PostgreSQL integration tests, plus a packaged HTTP run |
+
+## Final backend verification
+
+All commands ran with JDK 21 using the Maven Wrapper from `backend/`.
+
+| Command | Result |
+| --- | --- |
+| `./mvnw.cmd clean test` | 169 tests passed |
+| `./mvnw.cmd clean package` | 169 tests passed and the executable JAR was built |
+| `./mvnw.cmd -Ppostgres-integration verify` | 169 standard tests and 162 PostgreSQL integration tests passed |
+
+The HTTP regression confirms that `POST /api/v1/accounts` rejects `"type": 0` with `400` and accepts canonical values such as `"CASH"`. The PostgreSQL integration workflow uses two synthetic users to check owner scoping, transaction filters and pagination, balance calculations, budgets, savings, dashboard and analytics totals, CSV escaping, and parsed PDF content.
+
+The packaged backend returned HTTP `200` with `UP` at `/actuator/health` on port `8080`. It served local Swagger and OpenAPI and was exercised across all 37 documented operations on 20 API paths. The HTTP run included registration, login, JWT authentication, protected profile and financial endpoints, local CORS, update and deletion flows, and both report downloads.
+
+The verification server was stopped and its synthetic records were removed. A comparison with the resumed verification baseline confirmed the existing records, application schema, Flyway V1–V8 checksums, database container and volume, and ignored environment file. PostgreSQL stayed on host port `5433`.
+
+The backend is ready for local frontend integration. [API reference](api-documentation.md) · [Frontend integration guide](backend-integration.md)
+
+## Frontend foundation
+
+Tasks **51–60 are complete**. React Router exposes `/`, `/register`, `/login`, and the protected `/dashboard`. The workspace uses a desktop sidebar, mobile drawer, shared UI components, and a header with light, dark, and system themes. This milestone introduced a browser-local theme preference and in-memory bearer tokens. Reloading or ending a session requires a fresh login. The dashboard reads live balances and activity from the backend and shows empty states when the API returns no data.
+
+| Verification | Result |
+| --- | --- |
+| `npm.cmd run lint` from `frontend/` | Passed |
+| `npm.cmd run build` from `frontend/` | Passed |
+| Chrome production preview at `1440 × 960` and `390 × 844` | Passed. Verified desktop navigation, mobile drawer and Escape, theme switching, and rendering without horizontal overflow. |
+| Live API integration | Passed. Verified client-side validation, registration `201`, duplicate registration `409`, incorrect credentials `401`, login `200`, authenticated profile and dashboard data, and logout `204`. A synthetic account balance displayed the exact amount returned by the backend. |
+| Session handling | Passed. Verified direct protected-route access without a token, reload, a real server `401` triggered by an invalid bearer token, and expiration using a 16-second test lifetime. Browser storage held only the theme preference. |
+
+The Chrome run used a Vite production preview on port `5173`, the packaged Spring Boot application on port `8080`, and the existing `fintrack-db` on port `5433`. The verification processes were stopped and the synthetic records removed. The resulting PostgreSQL fingerprints matched the existing data, Flyway history, volume, and credentials-file baseline.
+
+## Dashboard and ledger management
+
+The dashboard and the `/transactions`, `/accounts`, and `/categories` screens were completed first. The dashboard includes read-only budget and savings summaries with links to the dedicated management pages. [Workspace integration](backend-integration.md#financial-workspace) · [Roadmap](roadmap.md)
+
+| Verification | Result |
+| --- | --- |
+| `npm.cmd run lint`, `npm.cmd exec -- tsc -b`, and `npm.cmd run build` | Passed |
+| Accounts and categories | Live Chrome checks covered creation, editing, deletion, duplicate names, referenced-record deletion conflicts, account filters, and account-specific transaction history. Signup defaults appeared in the category list. |
+| Transactions | Live Chrome checks covered create, edit, delete, exact decimal validation, category selection by type, combined filters, sorting, and server pagination. A second synthetic user could not retrieve the first user’s account or see their transactions or dashboard totals. |
+| Dashboard | The selected month reconciled `LKR 25.01` income and `LKR 0.01` expenses to `LKR 25.00` net cash flow. The all-time balance changed to `LKR 126.20` and returned to `LKR 101.20` when the entries were deleted. Selecting another month changed the period totals while preserving the account balance. |
+| Responsive layout | Chrome production preview was checked at `1440 × 960` in light mode and `390 × 844` in dark mode. No uncaught browser errors or unexpected API responses were observed. |
+
+The ledger verification used the existing PostgreSQL service on `5433` and two isolated synthetic users. The verification processes were stopped and the synthetic records removed. The post-run fingerprint matched the original records, schema, checksums, container, volume, and credentials-file baseline.
+
+## Advanced financial frontend
+
+The protected `/budgets`, `/goals`, `/analytics`, `/reports`, and `/settings` pages are complete. The header and settings share the profile-backed theme selector. The ledger currency is fixed, and the browser continues to hold bearer tokens in memory. [Workspace integration](backend-integration.md#financial-workspace)
+
+| Verification | Result |
+| --- | --- |
+| `npm.cmd run lint`, `npm.cmd exec -- tsc -b`, and `npm.cmd run build` | Passed |
+| Targeted Maven verification with `postgres-integration` | 169 standard and 63 PostgreSQL integration tests passed. The targeted classes covered the authenticated backend workflow, budgets, savings goals, savings contributions, insights, and reports. |
+| Budgets and savings | Chrome verified CRUD, duplicate monthly budgets, near-limit and over-budget states, safe deletion, contributions above target, and contribution pagination. A contribution changed goal progress while the account balance remained unchanged. |
+| Analytics | Chrome verified date validation, monthly and category queries, the interactive tooltip, empty states, and exact backend values. The synthetic month reconciled `LKR 100.50` income and `LKR 12.25` expenses to `LKR 88.25` net cash flow. |
+| Reports | Chrome verified the download progress indicator, backend validation feedback, and a successful retry. Both files used the expected filenames. CSV rows and PDFBox-extracted PDF text matched the authenticated owner’s synthetic records and excluded the other owner’s fixtures. |
+| Settings and layout | The display name and light, dark, and system settings persisted through the real profile endpoint. Logout and signing in again retained the saved preference. Chrome checked desktop `1440 × 960` and mobile `390 × 844` without unexpected browser errors. |
+
+Only isolated fixtures were created for verification. After cleanup, the existing database fingerprint matched its baseline, including records, schema, Flyway checksums, credentials-file fingerprint, container, and volume. PostgreSQL remained on port `5433`.
