@@ -4,17 +4,25 @@
 
 ### Frontend
 
-From `frontend/`, use the existing npm scripts.
+From `frontend/`, use the npm scripts below.
 
 ```powershell
 npm.cmd ci
 npm.cmd run lint
+npm.cmd run typecheck
+npm.cmd test
 npm.cmd run build
 ```
 
-`npm run lint` invokes Oxlint. Earlier one-off ESLint checks used temporary tooling outside the repository. The project build runs `tsc -b` followed by `vite build` and writes output to `frontend/dist/`. The repository currently provides no frontend unit-test runner or coverage pipeline.
+Vitest and React Testing Library cover request payloads, in-memory authentication, client validation, redirects, exact decimals, financial forms, and report errors. The build runs TypeScript and Vite and writes the bundle to `frontend/dist/`. [Vitest testing guide](https://vitest.dev/guide/)
 
-For browser checks, start Vite and verify the welcome screen at desktop and narrow mobile widths. Check theme tokens, icon rendering, readable text, focus, horizontal scrolling, and console errors. For configuration changes, verify supported environment values, input rejection, and exclusion of backend settings from client assets.
+### Playwright and accessibility
+
+Use JDK 21, the packaged backend, installed Chrome, and the existing healthy `fintrack-db` service on port `5433`. The repository root's ignored `.env` supplies local PostgreSQL credentials. Ports `8080` and `5173` must be free. From `frontend/`, run `npm.cmd run test:e2e`. To use Playwright's installed Chromium, set `FINTRACK_E2E_CHANNEL=chromium` for the command. [Playwright browser guide](https://playwright.dev/docs/browsers)
+
+The runner allocates a temporary `fintrack_qa_<hex>` database on the same service, starts the packaged backend and production frontend preview, and runs Playwright. It stops its child processes and drops only the database it created. The original FinTrack database, credentials, volume, and migrations remain in place. The browser run checks the authenticated owner workflow, two-user isolation, report downloads, HTTP security boundaries, five viewport sizes, large balance display, native dialog focus, and axe rules. Synthetic screenshots and downloads are ignored under `frontend/test-results/`.
+
+The browser sizes are `1440 × 900`, `1280 × 800`, `768 × 1024`, `390 × 844`, and `320 × 720`. Inspect the captured views alongside the automated overflow and focus assertions. Browser and axe checks cover the tested Chromium scenarios.
 
 ### Backend
 
@@ -46,9 +54,8 @@ Mockito's dynamic agent attachment warning on Java 21 and Maven's Windows cross-
 | Flyway migrations | Validate a clean database and upgrades from an earlier schema using PostgreSQL. Check application schema validation after migration. Include recovery procedures for failed upgrades. |
 | REST API | Verify request DTO validation, status codes, error bodies, filters, sorting, pagination, unauthenticated access, and access to another user's resources. |
 | Financial calculations | Compare balances, period totals, budget usage, and savings progress against deterministic expected decimal values. Include exact scale, boundaries, and double-counting regressions. |
-| Frontend components | Test form validation, loading and error states, keyboard navigation, responsive views, and accessible names. Select a test framework when this work starts. |
-| End-to-end | Exercise sign-in and representative finance workflows after the features exist. Run against a disposable database with synthetic data. |
-| Dependency audits | Run npm's audit against a trusted HTTPS registry and check the resolved Maven graph with a trusted advisory service such as OSV. Record results and review affected runtime scope. |
+| Regression coverage | Extend the existing Vitest and Playwright suites when new routes, APIs, or supported browser targets are introduced. |
+| Dependency audits | Run `npm audit` over the frontend lockfile and query the resolved Maven runtime coordinates with a trusted advisory service. Record scan scope and the result. [OSV API](https://google.github.io/osv.dev/post-v1-querybatch/) |
 | CI/CD | Plan reproducible lint, type checks, builds, tests, and an isolated PostgreSQL job. Publishing, quality gates, and workflow configuration belong to future phases. |
 
 Keep test data synthetic and deterministic. Use unique IDs or isolated database contexts, clean only resources created by a test, and keep saved reports free of secrets and personal data. Add a focused regression test for each fixed behavior when the existing suite cannot catch it.
