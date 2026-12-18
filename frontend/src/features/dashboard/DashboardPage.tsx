@@ -3,7 +3,7 @@ import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Wallet } from 'lucide-reac
 import { Link } from 'react-router-dom'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, XAxis, YAxis } from 'recharts'
 import { Card } from '../../components/ui/Card'
-import { ErrorNotice, Loading } from '../../components/ui/Feedback'
+import { ErrorNotice, LoadingSkeleton } from '../../components/ui/Feedback'
 import { TextField } from '../../components/ui/TextField'
 import { displayDate, displayMonth, displayShortMonth, money, shiftMonth, today } from '../ledger/format'
 import { DirectionBadge, PageHeading } from '../ledger/LedgerUI'
@@ -12,6 +12,13 @@ import type { CategoryAmount, MonthPoint } from '../ledger/ledgerApi'
 import { useResource } from '../ledger/useResource'
 
 function MonthlyTrend({ points, currency }: { points: MonthPoint[]; currency: string }) {
+  if (!points.some(({ income, expenses }) => /[1-9]/.test(income) || /[1-9]/.test(expenses))) return (
+    <Card className="min-w-0">
+      <h2 className="text-lg font-semibold tracking-tight">Income and expenses</h2>
+      <p className="mt-2 text-sm text-muted">No income or expenses were recorded in this period.</p>
+      <Link to="/transactions" className="mt-4 inline-block text-sm font-semibold text-highlight hover:underline">View transactions</Link>
+    </Card>
+  )
   const series = points.map((value) => ({
     label: displayShortMonth(value.month),
     income: Number(value.income),
@@ -105,7 +112,7 @@ export function DashboardPage() {
             setMonthInput(value)
             if (/^[0-9]{4}-(?:0[1-9]|1[0-2])$/.test(value) && value >= firstMonth && value <= lastMonth) setMonth(value)
           }} onBlur={() => setMonthInput(month)} />} />
-      {result.loading && <Card><Loading label="Loading financial overview…" /></Card>}
+      {result.loading && <LoadingSkeleton label="Loading financial overview…" layout="overview" />}
       {result.failed && <ErrorNotice message="Your dashboard could not be loaded." retry={result.refresh} />}
       {data && overview && <>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
