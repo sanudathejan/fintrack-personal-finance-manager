@@ -31,7 +31,8 @@ test('inspects five viewports, mobile dialog focus and accessible UI', async ({ 
   const identity = fixture('QA Responsive Owner')
   const headers = await apiIdentity(request, identity)
   const created = await request.post(apiBase + '/accounts', {
-    headers, data: { name: 'QA maximum precision', type: 'SAVINGS', openingBalance: '99999999999999999.99' },
+    headers: { ...headers, Connection: 'close' },
+    data: { name: 'QA maximum precision', type: 'SAVINGS', openingBalance: '99999999999999999.99' },
   })
   expect(created.status()).toBe(201)
   const viewportSizes = [[1440, 900], [1280, 800], [768, 1024], [390, 844], [320, 720]]
@@ -41,11 +42,13 @@ test('inspects five viewports, mobile dialog focus and accessible UI', async ({ 
   page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(message.type()) })
 
   await page.setViewportSize({ width: 320, height: 720 })
-  await page.goto('/')
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
   await expect(page.getByRole('link', { name: 'Get started' })).toBeVisible()
   expect.soft(await viewportOverflow(), 'anonymous landing at 320×720').toBe(false)
-  await page.screenshot({ path: testInfo.outputPath('landing-signed-out-320.png'), fullPage: true })
+  await page.screenshot({ path: testInfo.outputPath('landing-signed-out-320.png'), animations: 'disabled', timeout: 8000 })
   await page.setViewportSize({ width: 1440, height: 900 })
+  await page.getByRole('link', { name: 'Sign in', exact: true }).click()
+  await expect(page).toHaveURL(/\/login$/)
   await signIn(page, identity)
   for (const [width, height] of viewportSizes) {
     await page.setViewportSize({ width, height })
@@ -68,7 +71,7 @@ test('inspects five viewports, mobile dialog focus and accessible UI', async ({ 
         expect.soft(await amount.evaluate((node) => node.scrollWidth <= node.clientWidth), 'large balance at ' + width).toBe(true)
       }
       if (['/', '/dashboard', '/accounts', '/transactions', '/reports'].includes(route)) {
-        await page.screenshot({ path: testInfo.outputPath(route === '/' ? 'landing-' + width + '.png' : route.slice(1) + '-' + width + '.png'), fullPage: true })
+        await page.screenshot({ path: testInfo.outputPath(route === '/' ? 'landing-' + width + '.png' : route.slice(1) + '-' + width + '.png'), animations: 'disabled', timeout: 8000 })
       }
     }
     if (width < 1024) {
@@ -93,6 +96,6 @@ test('inspects five viewports, mobile dialog focus and accessible UI', async ({ 
   await expect(dialog).toBeVisible()
   const scan = await new AxeBuilder({ page }).include('dialog[open]').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect.soft(scan.violations.map((item) => item.id)).toEqual([])
-  await page.screenshot({ path: testInfo.outputPath('account-dialog-320-dark.png'), fullPage: true })
+  await page.screenshot({ path: testInfo.outputPath('account-dialog-320-dark.png'), animations: 'disabled', timeout: 8000 })
   expect(consoleErrors).toEqual([])
 })
