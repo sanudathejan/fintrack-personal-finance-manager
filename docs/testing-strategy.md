@@ -18,7 +18,7 @@ Vitest and React Testing Library cover request payloads, in-memory authenticatio
 
 ### Playwright and accessibility
 
-Use JDK 21, the packaged backend, installed Chrome, and the existing healthy `fintrack-db` service on port `5433`. The repository root's ignored `.env` supplies local PostgreSQL credentials. Ports `8080` and `5173` must be free. From `frontend/`, run `npm.cmd run test:e2e`. To use Playwright's installed Chromium, set `FINTRACK_E2E_CHANNEL=chromium` for the command. [Playwright browser guide](https://playwright.dev/docs/browsers)
+Use JDK 21, `backend/target/fintrack.jar`, installed Chrome, and the existing healthy `fintrack-db` service on port `5433`. The repository root's ignored `.env` supplies local PostgreSQL credentials. Ports `8080` and `5173` must be free. From `frontend/`, run `npm.cmd run test:e2e`. Set `FINTRACK_E2E_CHANNEL=msedge` to use installed Edge or `FINTRACK_E2E_CHANNEL=chromium` to use Playwright's installed Chromium. [Playwright browser guide](https://playwright.dev/docs/browsers)
 
 The runner allocates a temporary `fintrack_qa_<hex>` database on the same service, starts the packaged backend and production frontend preview, and runs Playwright. It stops its child processes and drops only the database it created. The original FinTrack database, credentials, volume, and migrations remain in place. The browser run checks the authenticated owner workflow, two-user isolation, report downloads, HTTP security boundaries, five viewport sizes, large balance display, native dialog focus, and axe rules. Synthetic screenshots and downloads are ignored under `frontend/test-results/`.
 
@@ -56,6 +56,6 @@ Mockito's dynamic agent attachment warning on Java 21 and Maven's Windows cross-
 | Financial calculations | Compare balances, period totals, budget usage, and savings progress against deterministic expected decimal values. Include exact scale, boundaries, and double-counting regressions. |
 | Regression coverage | Extend the existing Vitest and Playwright suites when new routes, APIs, or supported browser targets are introduced. |
 | Dependency audits | Run `npm audit` over the frontend lockfile and query the resolved Maven runtime coordinates with a trusted advisory service. Record scan scope and the result. [OSV API](https://google.github.io/osv.dev/post-v1-querybatch/) |
-| CI/CD | Plan reproducible lint, type checks, builds, tests, and an isolated PostgreSQL job. Publishing, quality gates, and workflow configuration belong to future phases. |
+| Continuous integration | The workflow definitions run frontend lint, type checking, tests, and build. Backend verification packages the JAR and uses a separate PostgreSQL service. Trigger checks on GitHub to verify the remote runner configuration. |
 
 Keep test data synthetic and deterministic. Use unique IDs or isolated database contexts, clean only resources created by a test, and keep saved reports free of secrets and personal data. Add a focused regression test for each fixed behavior when the existing suite cannot catch it.
