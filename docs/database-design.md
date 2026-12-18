@@ -18,6 +18,7 @@ erDiagram
     USERS ||--o{ ACCOUNTS : owns
     USERS ||--o{ CATEGORIES : owns
     USERS ||--o{ TRANSACTIONS : owns
+    USERS ||--o{ BUDGETS : owns
     USERS ||--o{ SAVINGS_GOALS : owns
     ACCOUNTS ||--o{ TRANSACTIONS : contains
     CATEGORIES ||--o{ TRANSACTIONS : classifies
@@ -38,8 +39,8 @@ erDiagram
 | `id` | `UUID` | Primary key. JPA generates the identifier when persisting the entity. |
 | `full_name` | `VARCHAR(100)` | Java strips edge whitespace. Both layers reject blank names. |
 | `email` | `VARCHAR(254)` | Java strips edge whitespace, lowercases with `Locale.ROOT`, and validates email format. PostgreSQL requires non-empty lowercase text with no edge whitespace and enforces uniqueness on that canonical value. |
-| `password_hash` | `VARCHAR(255)` | Required, nonblank, previously encoded hash. The entity excludes it from JSON and its string representation. BCrypt encoding and DTOs belong to the authentication phase. |
-| `currency` | `VARCHAR(3)` | Defaults to `LKR` and accepts three ASCII uppercase letters. Ledger currency policy belongs to financial feature work. |
+| `password_hash` | `VARCHAR(255)` | Required Argon2id hash. Authentication DTOs expose no password or hash in responses. |
+| `currency` | `VARCHAR(3)` | Defaults to `LKR`. Each user has a fixed ledger currency in the MVP. |
 | `theme` | `VARCHAR(10)` | Defaults to `SYSTEM`. Java and PostgreSQL use the string values `LIGHT`, `DARK`, and `SYSTEM`. |
 | `created_at` | `TIMESTAMPTZ` | Uses the database creation time. Hibernate reads it as a Java `Instant` and excludes the column from normal entity updates. |
 
@@ -75,7 +76,7 @@ The unique index on `(user_id, type, lower(name))` prevents case variants within
 
 V3 adds `UNIQUE (user_id, id)` and `UNIQUE (user_id, id, type)`. V4 and V5 use the three-column key to enforce category ownership and type compatibility. These indexes begin with `user_id` and support owner lookups without a separate owner-only index.
 
-The icon field holds presentation metadata. The future frontend should map approved identifiers to known Lucide components. Registration provisions default categories transactionally.
+The icon field holds presentation metadata. The frontend maps approved identifiers to known Lucide components and uses a fallback tag icon. Registration provisions default categories transactionally.
 
 ## Transactions
 
@@ -120,7 +121,7 @@ The foreign key restricts category deletion and changes to a referenced category
 | `deadline` | `DATE` | Optional target date represented as `LocalDate`. Historical, leap-day, and future dates preserve the calendar date without time-zone conversion. A passed deadline leaves the goal valid. |
 | `created_at` | `TIMESTAMPTZ` | Database-generated from `CURRENT_TIMESTAMP` and mapped as an `Instant`. JPA excludes it from updates. |
 
-V6 indexes `(user_id, created_at DESC, id DESC)` for owner lookups and newest-first lists with deterministic ordering. The contribution table references the globally unique goal ID and inherits ownership through that goal, so V6 needs no additional owner-and-ID unique constraint. Future operations must authorize the goal under the authenticated owner's scope. [Flyway V6](../backend/src/main/resources/db/migration/V6__create_savings_goals_table.sql)
+V6 indexes `(user_id, created_at DESC, id DESC)` for owner lookups and newest-first lists with deterministic ordering. The contribution table references the globally unique goal ID and inherits ownership through that goal. Goal operations resolve the goal under the authenticated owner's scope. [Flyway V6](../backend/src/main/resources/db/migration/V6__create_savings_goals_table.sql)
 
 ## Savings contributions
 
@@ -131,7 +132,7 @@ V6 indexes `(user_id, created_at DESC, id DESC)` for owner lookups and newest-fi
 | `amount` | `NUMERIC(19,2)` | Positive amount in the owner's ledger currency. PostgreSQL rejects zero, negative amounts, and `NaN`. Java rejects more than 17 integer digits or two fractional digits before persistence. Direct SQL assignment may round fractional digits. |
 | `contribution_date` | `DATE` | Required business date represented as `LocalDate`. Historical and leap-day dates retain their exact calendar values, including dates after the goal's deadline. |
 
-V7 allows multiple contributions per goal, including identical amounts on the same date. Contributions may exceed the target. A contribution derives its owner through `goal_id → savings_goals.user_id`. The foreign key guarantees an existing goal. The contribution repository scopes queries through that goal's owner. Future services must authorize reads and changes and scope new contributions to goals belonging to the authenticated caller. [Flyway V7](../backend/src/main/resources/db/migration/V7__create_savings_contributions_table.sql) · [Repository layer](repository-layer.md)
+V7 allows multiple contributions per goal, including identical amounts on the same date. Contributions may exceed the target. A contribution derives its owner through `goal_id → savings_goals.user_id`. The foreign key guarantees an existing goal. The service scopes history and new contributions to goals belonging to the authenticated caller. [Flyway V7](../backend/src/main/resources/db/migration/V7__create_savings_contributions_table.sql) · [Repository layer](repository-layer.md)
 
 ## Ownership, retention, and indexes
 
