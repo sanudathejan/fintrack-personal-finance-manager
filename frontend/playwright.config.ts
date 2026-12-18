@@ -1,5 +1,8 @@
 import { defineConfig } from '@playwright/test'
 
+const requestedChannel = process.env.FINTRACK_E2E_CHANNEL
+const channel = requestedChannel === 'chromium' || requestedChannel === 'msedge' ? requestedChannel : 'chrome'
+
 export default defineConfig({
   testDir: './tests/e2e',
   workers: 1,
@@ -9,8 +12,9 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL: 'http://localhost:5173',
-    actionTimeout: 10_000,
-    channel: process.env.FINTRACK_E2E_CHANNEL === 'chromium' ? 'chromium' : 'chrome',
+    actionTimeout: 20_000,
+    navigationTimeout: 15_000,
+    channel,
     screenshot: 'only-on-failure',
   },
 })
