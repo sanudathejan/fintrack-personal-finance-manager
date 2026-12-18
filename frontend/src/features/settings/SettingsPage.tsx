@@ -44,8 +44,8 @@ export function SettingsPage() {
         <ProfileForm key={user.fullName} user={user} />
         <dl className="mt-5 grid gap-3 border-t border-line pt-4 text-sm">
           <div><dt className="text-muted">Email</dt><dd className="break-words font-medium">{user.email}</dd></div>
-          <div><dt className="text-muted">Ledger currency</dt><dd className="font-medium">{user.currency}</dd>
-            <p className="mt-1 text-muted">Your ledger currency is fixed to preserve the meaning of historical amounts.</p></div>
+          <div><dt className="text-muted">Ledger currency</dt><dd><span className="font-medium">{user.currency}</span>
+            <p className="mt-1 text-muted">Your ledger currency is fixed to preserve the meaning of historical amounts.</p></dd></div>
           <div><dt className="text-muted">Member since</dt><dd className="font-medium">{displayDate(user.createdAt.slice(0, 10))}</dd></div>
         </dl>
       </Card>
