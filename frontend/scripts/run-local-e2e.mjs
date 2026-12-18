@@ -8,7 +8,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const frontend = join(root, 'frontend')
-const jar = join(root, 'backend', 'target', 'fintrack-0.0.1-SNAPSHOT.jar')
+const jar = join(root, 'backend', 'target', 'fintrack.jar')
 const vite = join(frontend, 'node_modules', 'vite', 'bin', 'vite.js')
 const playwright = join(frontend, 'node_modules', '@playwright', 'test', 'cli.js')
 const backendPort = 8080
