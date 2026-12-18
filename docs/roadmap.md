@@ -12,7 +12,7 @@ The task ranges organize development milestones. Scope and acceptance criteria g
 | 6. Frontend Foundation | 51–60 | Completed | Responsive navigation, live registration and login, protected routes, themes, and a backend-powered dashboard were verified in Chrome. |
 | 7. Financial Management UI | 61–70 | Completed | Dashboard, accounts, transactions, categories, monthly budgets, and savings goals are verified against the live API. |
 | 8. Advanced Frontend Features | 71–80 | Completed | Verified responsive analytics, date-range filters, precise tooltips, and profile-backed theme preferences. |
-| 9. Reporting and Quality Assurance | 81–90 | In progress | Authenticated CSV and PDF downloads were verified with owner-scoped data. Release-wide quality assurance remains open. |
+| 9. Reporting and Quality Assurance | 81–90 | Completed | Verified the full owner workflow, cross-user isolation, CSV and PDF exports, five viewport sizes, accessibility checks, and dependency advisories. |
 | 10. DevOps and Release | 91–100 | Planned | CI and release pipelines validate the product and document secure deployment, observability, backups, and recovery. |
 
 ## Phase 1 task record
@@ -72,4 +72,8 @@ Tasks 51–60 deliver the React Router foundation, shared UI components, public 
 
 ## Advanced frontend verification
 
-The workspace now includes budgets, savings goals and contribution history, financial analytics, report downloads, and settings. The live browser tests verified derived values, ownership, downloadable file contents, and settings persistence. Release-wide quality assurance and deployment remain separate milestones. [Implementation progress](implementation-progress.md#advanced-financial-frontend)
+The workspace now includes budgets, savings goals and contribution history, financial analytics, report downloads, and settings. The live browser tests verified derived values, ownership, downloadable file contents, and settings persistence. [Implementation progress](implementation-progress.md#advanced-financial-frontend)
+
+## Quality assurance verification
+
+Vitest and React Testing Library cover frontend validation and session behavior. Playwright and axe verified the full authenticated workflow, report downloads, HTTP security boundaries, narrow-screen layout, and dialog focus against a disposable PostgreSQL database. The Maven suites and dependency advisory checks also passed. Deployment remains in Phase 10. [Verification results](implementation-progress.md#quality-assurance) · [Testing strategy](testing-strategy.md)
