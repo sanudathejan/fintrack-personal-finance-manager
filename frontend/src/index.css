@@ -17,6 +17,10 @@
   --color-foreground: var(--fintrack-text);
   --color-muted: var(--fintrack-muted);
   --color-line: var(--fintrack-border);
+  --color-highlight: var(--fintrack-highlight);
+  --color-tint: var(--fintrack-tint);
+  --color-danger: var(--fintrack-danger);
+  --color-warning-text: var(--fintrack-warning);
 }
 
 @layer base {
@@ -25,8 +29,13 @@
     --fintrack-background: #f8fafc;
     --fintrack-surface: #ffffff;
     --fintrack-text: #0f172a;
-    --fintrack-muted: #64748b;
-    --fintrack-border: #e2e8f0;
+    --fintrack-muted: #526176;
+    --fintrack-border: #dce5ed;
+    --fintrack-highlight: #047857;
+    --fintrack-tint: #e1f6ee;
+    --fintrack-danger: #b91c1c;
+    --fintrack-warning: #92400e;
+    --fintrack-chart-expense: #6d28d9;
   }
 
   :root[data-theme="dark"] {
@@ -34,11 +43,88 @@
     --fintrack-background: #0f172a;
     --fintrack-surface: #1e293b;
     --fintrack-text: #f8fafc;
-    --fintrack-muted: #94a3b8;
-    --fintrack-border: #334155;
+    --fintrack-muted: #aebcd0;
+    --fintrack-border: #39485f;
+    --fintrack-highlight: #75e4bb;
+    --fintrack-tint: #17443d;
+    --fintrack-danger: #fca5a5;
+    --fintrack-warning: #fcd34d;
+    --fintrack-chart-expense: #a78bfa;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+      color-scheme: dark;
+      --fintrack-background: #0f172a;
+      --fintrack-surface: #1e293b;
+      --fintrack-text: #f8fafc;
+      --fintrack-muted: #aebcd0;
+      --fintrack-border: #39485f;
+      --fintrack-highlight: #75e4bb;
+      --fintrack-tint: #17443d;
+      --fintrack-danger: #fca5a5;
+      --fintrack-warning: #fcd34d;
+      --fintrack-chart-expense: #a78bfa;
+    }
   }
 
   body {
     @apply bg-canvas font-sans text-foreground antialiased;
   }
+
+  :focus-visible {
+    outline: 2px solid var(--fintrack-highlight);
+    outline-offset: 3px;
+  }
+
+  :root:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
+.hero-art,
+.auth-art {
+  background-color: #0f172a;
+  background-image:
+    radial-gradient(ellipse at 100% 0%, #125a4d 0%, transparent 57%),
+    radial-gradient(circle at 1px 1px, rgb(193 255 235 / .19) 1px, transparent 1.5px);
+  background-size: auto, 18px 18px;
+}
+
+.hero-art {
+  min-height: clamp(17rem, 35vw, 29rem);
+  border-radius: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.hero-preview {
+  box-shadow: 0 24px 48px rgb(2 8 23 / .33);
+}
+
+.hero-chart {
+  background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), rgb(221 245 255 / .1) calc(25% - 1px) 25%);
+}
+
+.modal,
+.drawer {
+  width: min(calc(100% - 2rem), 28rem);
+  max-height: calc(100% - 2rem);
+  margin: auto;
+  overflow: auto;
+  border: 1px solid var(--fintrack-border);
+  border-radius: 1rem;
+  color: var(--fintrack-text);
+  background: var(--fintrack-surface);
+}
+
+.drawer {
+  width: min(20rem, calc(100% - 2.75rem));
+  height: 100%;
+  max-height: 100%;
+  margin: 0 auto 0 0;
+  border-radius: 0 1rem 1rem 0;
+}
+
+.modal::backdrop,
+.drawer::backdrop {
+  background: rgb(2 8 23 / .58);
 }
