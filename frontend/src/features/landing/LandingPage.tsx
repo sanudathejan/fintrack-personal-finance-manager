@@ -48,18 +48,18 @@ export function LandingPage() {
   const { user } = useAuth()
 
   return (
-    <div className="mx-auto flex min-h-svh max-w-[1320px] flex-col px-5 sm:px-9 lg:px-14">
-      <header className="flex min-h-20 items-center justify-between gap-3 border-b border-line sm:min-h-[5.5rem]">
+    <div className="mx-auto flex min-h-svh max-w-[1320px] flex-col px-4 min-[360px]:px-5 sm:px-9 lg:px-14">
+      <header className="flex min-h-20 items-center justify-between gap-2 border-b border-line sm:min-h-[5.5rem] sm:gap-3">
         <Brand />
         <nav aria-label="Public navigation" className="flex items-center gap-1 sm:gap-3">
-          {!user && <ButtonLink to="/login" variant="quiet" className="px-2.5 sm:px-4">Sign in</ButtonLink>}
-          <ButtonLink to={user ? '/dashboard' : '/register'}>{user ? 'Dashboard' : 'Get started'}<ArrowRight aria-hidden="true" className="hidden size-4 sm:block" /></ButtonLink>
+          {!user && <ButtonLink to="/login" variant="quiet" className="px-1.5 whitespace-nowrap min-[360px]:px-2.5 sm:px-4">Sign in</ButtonLink>}
+          <ButtonLink to={user ? '/dashboard' : '/register'} className="px-2.5 whitespace-nowrap min-[360px]:px-4">{user ? 'Dashboard' : 'Get started'}<ArrowRight aria-hidden="true" className="hidden size-4 sm:block" /></ButtonLink>
         </nav>
       </header>
       <main id="main-content" tabIndex={-1} className="flex-1">
         <section className="grid items-center gap-8 py-12 sm:gap-10 sm:py-16 lg:grid-cols-[.95fr_1.05fr] lg:gap-12 lg:py-[5.25rem]">
           <div className="min-w-0">
-            <h1 className="text-[clamp(3.1rem,6vw,5.65rem)] font-semibold leading-[.98] tracking-[-.075em]">
+            <h1 className="text-[2.7rem] font-semibold leading-[.98] tracking-[-.075em] min-[360px]:text-[clamp(3.1rem,6vw,5.65rem)]">
               Track smarter.<br /><span className="text-highlight">Spend better.</span>
             </h1>
             <p className="mt-6 max-w-[30rem] text-[1.05rem] leading-relaxed text-muted sm:text-lg">
