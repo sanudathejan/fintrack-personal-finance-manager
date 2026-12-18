@@ -86,3 +86,18 @@ try {
 From `frontend/`, run `npm ci` and then `npm run dev`. For example, set `$env:VITE_APP_NAME = 'FinTrack Local'` before starting Vite to override the local file for that process. To use the same-origin production default, leave `VITE_API_BASE_URL` unset in the production build environment and Vite env files. In particular, the example frontend file supplies a local URL and should be used for local development.
 
 Every `VITE_` variable is public and can be embedded in browser code. Keep database passwords, JWT signing secrets, and private API keys in backend-only configuration. Commit the `.env.example` files and placeholder-only Spring profiles. Keep actual `.env` files, private keys, and keystores out of Git.
+
+## Release Compose variables
+
+Use the separate ignored `.env.release` file with `compose.release.yml`. Its settings apply to the release project only. [Release setup](deployment-guide.md#start-the-release-stack)
+
+| Variable | Purpose |
+| --- | --- |
+| `FINTRACK_RELEASE_PORT` | Loopback host port for NGINX. Defaults to `8088`. |
+| `FINTRACK_RELEASE_POSTGRES_PASSWORD` | PostgreSQL bootstrap administrator password. This value is used during first initialization. |
+| `FINTRACK_RELEASE_DB_PASSWORD` | Dedicated non-superuser application database password. The database initializer and backend use it. |
+| `FINTRACK_RELEASE_JWT_SECRET` | Base64-encoded 32-byte backend signing key. |
+| `FINTRACK_RELEASE_HTTPS_ORIGIN` | Exact HTTPS origin required by the `prod` profile. The reserved example value supports local same-origin loopback testing. |
+| `FINTRACK_RELEASE_NPM_REGISTRY` | Public build-time registry. Defaults to `https://registry.npmjs.org/`. The verified alternative is `https://registry.yarnpkg.com/`. Both use strict TLS. |
+
+The release profile always uses `jdbc:postgresql://database:5432/fintrack`. The Dockerized frontend uses same-origin `/api/v1` and needs no credentials or separate environment file.
