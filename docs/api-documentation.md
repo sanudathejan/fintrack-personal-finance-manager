@@ -2,7 +2,7 @@
 
 ## Available operational endpoints
 
-These endpoints are outside the planned financial API prefix. The local backend listens at `http://localhost:8080`.
+These endpoints are outside the `/api/v1` prefix. The local backend listens at `http://localhost:8080`.
 
 | Method and path | Access | Verified behavior |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ These endpoints are outside the planned financial API prefix. The local backend 
 
 The local OpenAPI document describes the running backend. The [frontend integration guide](backend-integration.md) provides the request and response fields, filters, and client workflow.
 
-The API uses canonical uppercase enum strings and rejects unsupported values. Optional preference defaults apply when a value is omitted on creation. [Domain enumeration conventions](domain-enumerations.md)
+The API uses canonical uppercase enum strings such as `"CASH"` for account types and `"EXPENSE"` for transaction types. A JSON number such as `0` in an enum field returns HTTP `400`. Optional preference defaults apply when a value is omitted on creation. [Domain enumeration conventions](domain-enumerations.md)
 
 Services derive the owner from the authenticated caller and invoke owner-scoped repository methods. Controllers expose DTOs. [Repository layer](repository-layer.md)
 
@@ -135,21 +135,20 @@ The API uses `application/problem+json` with field-level violations on Bean Vali
 ```json
 {
   "type": "about:blank",
-  "title": "Request validation failed",
+  "title": "Bad Request",
   "status": 400,
-  "detail": "One or more fields are invalid.",
+  "detail": "Request validation failed",
   "instance": "/api/v1/transactions",
-  "errors": [
+  "violations": [
     {
       "field": "amount",
-      "code": "positive",
-      "message": "Amount must be greater than zero."
+      "message": "Invalid value"
     }
   ]
 }
 ```
 
-| Status | Planned use |
+| Status | Use |
 | --- | --- |
 | `200 OK` | Successful read, login, or update. |
 | `201 Created` | A resource was created. Include `Location` when it has a canonical GET endpoint. |
@@ -159,6 +158,8 @@ The API uses `application/problem+json` with field-level violations on Bean Vali
 | `403 Forbidden` | Disallowed authenticated action or rejected CSRF check. |
 | `404 Not Found` | The resource does not exist in the caller's ownership scope. |
 | `409 Conflict` | Unique constraint conflict or a request to delete a referenced resource. |
+| `422 Unprocessable Content` | The requested export exceeds its row limit. |
+| `429 Too Many Requests` | The local authentication throttle rejected the request. |
 | `500 Internal Server Error` | Unexpected failure with a generic public message. |
 
-[Planned database rules](database-design.md) · [Security design](security.md)
+[Database rules](database-design.md) · [Security design](security.md)
