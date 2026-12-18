@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Dialog } from '../../components/ui/Dialog'
-import { ErrorNotice, Loading } from '../../components/ui/Feedback'
+import { ErrorNotice, LoadingSkeleton } from '../../components/ui/Feedback'
 import { SelectField } from '../../components/ui/SelectField'
 import { TextField } from '../../components/ui/TextField'
 import { displayDate, labelFor, money, today } from '../ledger/format'
@@ -259,7 +259,7 @@ export function TransactionsPage() {
     <div className="space-y-6">
       <PageHeading title="Transactions" subtitle="Review your ledger and record income or expenses."
         action={canCreate && <Button onClick={() => setEditor('new')}><Plus aria-hidden="true" className="size-4" /> Add transaction</Button>} />
-      {(accounts.loading || categories.loading) && <Card><Loading label="Loading accounts and categories…" /></Card>}
+      {(accounts.loading || categories.loading) && <LoadingSkeleton label="Loading accounts and categories…" />}
       {(accounts.failed || categories.failed) && <ErrorNotice message="Accounts or categories could not be loaded." retry={() => {
         if (accounts.failed) accounts.refresh()
         if (categories.failed) categories.refresh()
@@ -268,13 +268,14 @@ export function TransactionsPage() {
         {!canCreate && <Card><p className="text-sm text-muted">To record a transaction, add an <Link className="font-semibold text-highlight underline" to="/accounts">account</Link> and a matching <Link className="font-semibold text-highlight underline" to="/categories">category</Link>.</p></Card>}
         <TransactionFilters key={filterKey.toString()} query={query} accounts={accounts.data} categories={categories.data}
           apply={(values) => setParams(values)} />
-        {result.loading && <Card><Loading label="Loading transactions…" /></Card>}
+        {result.loading && <LoadingSkeleton label="Loading transactions…" />}
         {result.failed && <ErrorNotice message="Transactions could not be loaded." retry={result.refresh} />}
         {result.data && <Card className="overflow-hidden !p-0" aria-label="Transaction results">
           {result.data.items.length
             ? <TransactionRows rows={result.data.items} accounts={accounts.data} categories={categories.data} edit={setEditor} remove={setRemoving} />
             : <div className="p-5"><p className="font-semibold">{result.data.totalItems ? 'This page is empty' : 'No transactions found'}</p>
-              <p className="mt-1 text-sm text-muted">{result.data.totalItems ? 'Go back to the first page.' : 'Try another filter or record a transaction.'}</p>
+              <p className="mt-1 text-sm text-muted">{result.data.totalItems ? 'Go back to the first page.' : filterKey.size ? 'No entries match the selected filters.' : 'Record income or an expense to start your ledger.'}</p>
+              {!result.data.totalItems && filterKey.size > 0 && <Button variant="secondary" className="mt-3" onClick={() => setParams(new URLSearchParams())}>Show all transactions</Button>}
               {page > 0 && <Button variant="secondary" className="mt-3" onClick={() => setPage(0)}>First page</Button>}</div>}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 text-sm sm:px-5">
             <p className="text-muted" aria-live="polite">{result.data.totalItems} {result.data.totalItems === 1 ? 'transaction' : 'transactions'}
