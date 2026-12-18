@@ -30,7 +30,7 @@ Vite exposes public settings through `import.meta.env`. `frontend/src/config/env
 | `prod` | Container-compatible binding, explicit datasource and HTTPS CORS origins, sanitized error responses, schema validation, and Flyway. Production disables the local documentation rules when both profiles are active. |
 | `test` | Test-resource H2 databases with Hibernate create/drop and Flyway disabled. The executable JAR excludes this profile. |
 
-[Environment settings](environment-configuration.md) documents defaults and profile activation. [Security](security.md) explains the filter chain, CORS, and CSRF. The only public application endpoint in the default security policy is `GET /actuator/health`. Local documentation has its own explicit exceptions.
+[Environment settings](environment-configuration.md) documents defaults and profile activation. [Security](security.md) explains the filter chain, CORS, and CSRF. Health, registration, and login are public. Protected endpoints require a bearer token. Local documentation has its own explicit exceptions.
 
 ## Backend layers
 
@@ -38,9 +38,9 @@ The authentication controller and service handle registration, login, and profil
 
 ```mermaid
 flowchart TD
-    Http["Financial REST controller (planned)"]
-    Dto["Request and response DTOs (registration implemented)"]
-    Service["Application service (planned)"]
+    Http["Financial REST controller"]
+    Dto["Request and response DTOs"]
+    Service["Application service"]
     Repo["Spring Data JPA repository (implemented)"]
     Entity["JPA entities and constraints"]
     Db[("PostgreSQL")]
@@ -55,8 +55,8 @@ flowchart TD
 
 - Controllers bind HTTP input to DTOs, apply Jakarta Bean Validation, and map results to HTTP responses. Entities stay behind the API boundary.
 - Services apply business rules, check ownership from the authenticated principal, coordinate repositories, and define transaction boundaries for related writes.
-- Repositories implement owner-scoped lookups, paginated history, and exact monetary sums. PostgreSQL constraints help preserve integrity. Future services will select the repository methods and authorize access from the authenticated identity. [Repository layer](repository-layer.md)
-- A planned `@RestControllerAdvice` will map validation failures, missing resources, and business conflicts to one error contract. Security failures are handled at the filter boundary. Logs may retain a correlation ID while client responses omit internal details. [Planned REST contracts](api-documentation.md)
+- Repositories implement owner-scoped lookups, paginated history, and exact monetary sums. PostgreSQL constraints help preserve integrity. Services select scoped repository methods and derive ownership from the authenticated identity. [Repository layer](repository-layer.md)
+- Controller advice maps validation failures, missing resources, and business conflicts to Problem Details. Security failures are handled at the filter boundary. Logs may retain a correlation ID while client responses omit internal details. [REST contracts](api-documentation.md)
 
 ## Authentication request flow
 
