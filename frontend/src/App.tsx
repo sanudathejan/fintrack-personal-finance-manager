@@ -1,60 +1,72 @@
-import { ChartNoAxesColumnIncreasing } from 'lucide-react'
+import { lazy, Suspense, useEffect } from 'react'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Toaster } from 'react-hot-toast'
+import { AppShell } from './components/layout/AppShell'
+import { ButtonLink } from './components/ui/Button'
+import { Loading } from './components/ui/Feedback'
+import { AuthProvider } from './features/auth/AuthProvider'
+import { useAuth } from './features/auth/authContext'
+import { LandingPage } from './features/landing/LandingPage'
+import { useTheme } from './features/theme/useTheme'
 import { env } from './config/env'
-import { cn } from './utils/cn'
 
-const previewColors = [
-  { name: 'Income', className: 'bg-income' },
-  { name: 'Expense', className: 'bg-expense' },
-  { name: 'Warning', className: 'bg-warning' },
-]
+const AuthPage = lazy(() => import('./features/auth/AuthPage').then(({ AuthPage }) => ({ default: AuthPage })))
+const DashboardPage = lazy(() => import('./features/dashboard/DashboardPage').then(({ DashboardPage }) => ({ default: DashboardPage })))
+const TransactionsPage = lazy(() => import('./features/transactions/TransactionsPage').then(({ TransactionsPage }) => ({ default: TransactionsPage })))
+const AccountsPage = lazy(() => import('./features/accounts/AccountsPage').then(({ AccountsPage }) => ({ default: AccountsPage })))
+const CategoriesPage = lazy(() => import('./features/categories/CategoriesPage').then(({ CategoriesPage }) => ({ default: CategoriesPage })))
+const BudgetsPage = lazy(() => import('./features/planning/BudgetsPage').then(({ BudgetsPage }) => ({ default: BudgetsPage })))
+const GoalsPage = lazy(() => import('./features/planning/GoalsPage').then(({ GoalsPage }) => ({ default: GoalsPage })))
+const AnalyticsPage = lazy(() => import('./features/insights/AnalyticsPage').then(({ AnalyticsPage }) => ({ default: AnalyticsPage })))
+const ReportsPage = lazy(() => import('./features/insights/ReportsPage').then(({ ReportsPage }) => ({ default: ReportsPage })))
+const SettingsPage = lazy(() => import('./features/settings/SettingsPage').then(({ SettingsPage }) => ({ default: SettingsPage })))
 
-function App() {
+function AppRoutes() {
+  const { user } = useAuth()
+  useTheme(user?.theme)
+  const { pathname } = useLocation()
+  useEffect(() => {
+    const titles: Record<string, string> = {
+      '/login': 'Sign in', '/register': 'Create an account', '/dashboard': 'Dashboard',
+      '/transactions': 'Transactions', '/accounts': 'Accounts', '/categories': 'Categories',
+      '/budgets': 'Budgets', '/goals': 'Savings goals', '/analytics': 'Analytics', '/reports': 'Reports', '/settings': 'Settings',
+    }
+    document.title = pathname === '/' ? env.appName + ' — Track smarter. Spend better.' : (titles[pathname] ?? 'Page not found') + ' | ' + env.appName
+    window.scrollTo(0, 0)
+  }, [pathname])
+
   return (
-    <div className="mx-auto flex min-h-svh w-full max-w-6xl flex-col px-5 sm:px-8 lg:px-12">
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-line py-5 sm:py-7">
-        <div className="flex items-center gap-3 text-xl font-bold tracking-tight">
-          <span aria-hidden="true" className="grid size-9 place-items-center rounded-xl bg-brand-primary">
-            <ChartNoAxesColumnIncreasing className="size-5 text-accent" strokeWidth={2.75} />
-          </span>
-          {env.appName}
-        </div>
-        <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-sm font-medium text-muted">
-          <span aria-hidden="true" className="size-2 rounded-full bg-accent" />
-          In development
-        </p>
-      </header>
-
-      <main className="grid flex-1 content-center gap-5 py-8 sm:py-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <section className="min-w-0 rounded-3xl bg-brand-primary px-6 py-10 text-white shadow-sm sm:px-10 sm:py-14 lg:px-12 lg:py-16">
-          <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl xl:text-6xl">
-            Track smarter. <span className="block text-accent">Spend better.</span>
-          </h1>
-          <p className="mt-5 max-w-md text-base leading-relaxed text-slate-300 sm:text-lg">
-            {env.appName} helps you track income and expenses, plan a budget, and work toward savings goals in one place.
-          </p>
-          <a
-            className="mt-8 inline-flex rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-brand-primary transition-[background-color] hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-            href="https://github.com/sanudathejan/fintrack-personal-finance-manager"
-          >
-            View project on GitHub
-          </a>
-        </section>
-
-        <section className="rounded-3xl border border-line bg-surface p-6 shadow-sm sm:p-8" aria-labelledby="palette-heading">
-          <h2 id="palette-heading" className="text-lg font-semibold tracking-tight">{env.appName} palette</h2>
-          <p className="mt-1 text-sm leading-relaxed text-muted">Colors for financial activity and alerts.</p>
-          <ul className="mt-6 divide-y divide-line">
-            {previewColors.map(({ name, className }) => (
-              <li key={name} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                <span aria-hidden="true" className={cn('size-8 shrink-0 rounded-lg', className)} />
-                <span className="text-sm font-medium">{name}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </main>
-    </div>
+    <>
+      <a className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:p-3" href="#main-content">Skip to content</a>
+      <Suspense fallback={<div className="mx-auto max-w-lg p-8"><Loading label="Loading page…" /></div>}>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <AuthPage key="login" mode="login" />} />
+          <Route path="/register" element={user ? <Navigate to="/dashboard" replace /> : <AuthPage key="register" mode="register" />} />
+          <Route element={user ? <AppShell /> : <Navigate to="/login" replace />}>
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/transactions" element={<TransactionsPage />} />
+            <Route path="/accounts" element={<AccountsPage />} />
+            <Route path="/categories" element={<CategoriesPage />} />
+            <Route path="/budgets" element={<BudgetsPage />} />
+            <Route path="/goals" element={<GoalsPage />} />
+            <Route path="/analytics" element={<AnalyticsPage />} />
+            <Route path="/reports" element={<ReportsPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+          </Route>
+          <Route path="*" element={<main id="main-content" tabIndex={-1} className="mx-auto max-w-lg space-y-4 px-5 py-20">
+            <h1 className="text-3xl font-semibold">Page not found</h1>
+            <ButtonLink to={user ? '/dashboard' : '/'}>Go to {user ? 'dashboard' : 'home'}</ButtonLink>
+          </main>} />
+        </Routes>
+      </Suspense>
+      <Toaster position="top-center" toastOptions={{
+        style: { background: 'var(--fintrack-surface)', color: 'var(--fintrack-text)' },
+      }} />
+    </>
   )
 }
 
-export default App
+export default function App() {
+  return <BrowserRouter><AuthProvider><AppRoutes /></AuthProvider></BrowserRouter>
+}
