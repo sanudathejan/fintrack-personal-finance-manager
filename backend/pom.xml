@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>com.fintrack</groupId>
 	<artifactId>fintrack</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>1.0.0</version>
 	<packaging>jar</packaging>
 	<name>FinTrack</name>
 	<description>FinTrack Personal Finance Manager</description>
@@ -117,6 +117,7 @@
 	</dependencies>
 
 	<build>
+		<finalName>fintrack</finalName>
 		<plugins>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
