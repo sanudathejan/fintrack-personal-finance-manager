@@ -17,7 +17,7 @@ FinTrack is a personal finance manager in development. It is designed to bring i
 - A PostgreSQL Compose service with loopback binding and persistent storage. The backend connects through HikariCP and Flyway has initialized its migration history.
 - Standard H2-based backend tests and a separately activated real PostgreSQL smoke test.
 
-Planned features include registration and login, accounts and categories, income and expense tracking, monthly budgets, savings goals, an interactive dashboard, analytics, and CSV and PDF reporting. The [planned API](docs/api-documentation.md) and [data model](docs/database-design.md) show the intended contracts.
+The backend provides registration and login, owner-scoped accounts and categories, income and expense tracking, monthly budgets, savings goals, dashboard data, analytics, and CSV and PDF reports. The React frontend is ready for feature integration. [API catalog](docs/api-documentation.md) · [Frontend integration](docs/backend-integration.md)
 
 ## Stack and architecture
 
@@ -28,7 +28,7 @@ Planned features include registration and login, accounts and categories, income
 | Data | PostgreSQL 17.12, HikariCP, Flyway |
 | Local development and tests | Docker Compose for PostgreSQL, JUnit and H2 for standard backend tests, and Failsafe for the PostgreSQL smoke test |
 
-React and Spring Boot run on the host. Spring Boot uses JDBC to connect to a loopback-published PostgreSQL service in Docker. The planned REST interface between the frontend and backend is `/api/v1`. [Architecture and diagrams](docs/architecture.md)
+React and Spring Boot run on the host. Spring Boot uses JDBC to connect to a loopback-published PostgreSQL service in Docker. The frontend integration uses `/api/v1`. [Architecture and diagrams](docs/architecture.md)
 
 ```text
 fintrack-personal-finance-manager/
@@ -84,7 +84,7 @@ Use `Ctrl+C` to stop each app. Use `docker compose stop postgres` to stop the da
 | `backend/` | `.\mvnw.cmd clean test` and `.\mvnw.cmd clean package` |
 | `backend/` with a healthy PostgreSQL service and backend environment supplied | `.\mvnw.cmd -Ppostgres-integration verify` |
 
-The standard Maven suite runs 165 tests without Docker, including registration DTO validation and serialization. The PostgreSQL profile checks JDBC, Flyway, health, and queries for all seven core tables against the local database. For the npm certificate workaround, port conflicts, or connection troubleshooting, see the [development guide](docs/development-guide.md).
+The standard Maven suite runs 169 tests without Docker. The PostgreSQL profile adds 162 integration tests covering Flyway, health, repository queries, and authenticated HTTP workflows including reports. [Verification results](docs/implementation-progress.md) · [Development troubleshooting](docs/development-guide.md)
 
 ## Documentation and roadmap
 
@@ -96,13 +96,13 @@ The standard Maven suite runs 165 tests without Docker, including registration D
 | [Database design](docs/database-design.md) and [domain enumerations](docs/domain-enumerations.md) | Implemented schema, ownership constraints, and persisted enum values |
 | [Repository layer](docs/repository-layer.md) | Implemented owner-scoped queries, pagination, and monetary aggregates |
 | [Database performance](docs/database-performance.md) and [integrity](docs/database-integrity.md) | Index inventory, measured query plans, and ownership controls |
-| [API documentation](docs/api-documentation.md) | Operational endpoints and planned REST contracts |
-| [Authentication contract](docs/authentication-contract.md) | Registration DTOs, password validation, and planned HTTP behavior |
+| [API documentation](docs/api-documentation.md) | Operational endpoints and financial REST contracts |
+| [Authentication contract](docs/authentication-contract.md) | Registration, Argon2id policy, and bearer-token sessions |
 | [Testing strategy](docs/testing-strategy.md) | Existing verification and planned test coverage |
 | [Frontend dependencies](docs/frontend-dependencies.md) and [backend dependencies](docs/backend-dependencies.md) | Library roles and dependency management |
 | [Roadmap](docs/roadmap.md) and [contribution guide](CONTRIBUTING.md) | Phase milestones and contribution workflow |
 
-Phase 2 delivers the seven PostgreSQL tables, JPA entities and repositories, the three domain enums, and the verified index and ownership design. Authentication, application services, and financial REST APIs remain planned.
+Phase 2 delivers the seven PostgreSQL tables, JPA entities and repositories, the three domain enums, and the verified index and ownership design. The backend also implements authentication, financial services, and reports. [Backend verification](docs/implementation-progress.md)
 
 ## Author and license
 
