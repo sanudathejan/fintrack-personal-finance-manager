@@ -70,3 +70,21 @@ The protected `/budgets`, `/goals`, `/analytics`, `/reports`, and `/settings` pa
 | Settings and layout | The display name and light, dark, and system settings persisted through the real profile endpoint. Logout and signing in again retained the saved preference. Chrome checked desktop `1440 × 960` and mobile `390 × 844` without unexpected browser errors. |
 
 Only isolated fixtures were created for verification. After cleanup, the existing database fingerprint matched its baseline, including records, schema, Flyway checksums, credentials-file fingerprint, container, and volume. PostgreSQL remained on port `5433`.
+
+## Quality assurance
+
+Phase 9 is complete. The frontend gained Vitest, React Testing Library, Playwright, and axe. QA corrected select-label associations and settings definition-list markup, tightened the landing layout at narrow widths, and improved loading skeletons, transaction and trend empty states, and toast wrapping. [Testing strategy](testing-strategy.md)
+
+| Check | Verified result |
+| --- | --- |
+| Frontend install and build | Clean npm install, Oxlint, TypeScript, and Vite production build passed. The install used the trusted Yarn HTTPS registry with strict TLS after the official registry certificate chain failed in this environment. |
+| Frontend tests | 18 Vitest cases passed across authentication, validation, and financial forms and reports. |
+| Live browser tests | 3 Playwright cases passed. They exercised the owner workflow from registration through logout, two-user isolation, real CSV and PDF downloads, and HTTP security boundaries. PDFBox extracted and checked exact totals from the browser-downloaded PDF and confirmed that the second user’s records were absent. |
+| UI review | Screenshots and overflow checks covered `1440 × 900`, `1280 × 800`, `768 × 1024`, `390 × 844`, and `320 × 720`. Chrome verified full-width and narrow layouts, maximum-precision balances, native dialog focus, and axe checks on settings and an account dialog. |
+| Maven `clean test` and `clean package` | 169 standard tests passed on each run, and the executable JAR was generated. |
+| Maven `-Ppostgres-integration verify` | 169 standard and 162 PostgreSQL integration tests passed. |
+| Dependency advisories | On 2026-12-18, npm audit reported zero vulnerabilities and OSV found zero matches across 107 packaged Maven dependencies. |
+
+The security checks verified missing and invalid bearer rejection, client-side expiration, owner-scoped API and report access, exact decimal validation, registration response confidentiality, CORS allowlisting, CSRF enforcement outside the bearer API, CSV formula escaping, sanitized errors, and exclusion of server secrets from the browser build. The browser token stays in memory. Logout clears it in the client and issued tokens expire under the existing stateless contract. [Security design](security.md) · [OWASP REST Security](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html)
+
+The browser suite used isolated databases created on the existing PostgreSQL service. The databases were removed after verification. The original records, credentials file, volume, Flyway history, and port `5433` matched the baseline. The scope of browser verification was Chromium. Deployment remains a separate milestone.
