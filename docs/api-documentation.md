@@ -12,6 +12,8 @@ These endpoints are outside the `/api/v1` prefix. The local backend listens at `
 
 The local OpenAPI document describes the running backend. The [frontend integration guide](backend-integration.md) provides the request and response fields, filters, and client workflow.
 
+The release stack serves the routes below through the NGINX origin, `http://localhost:8088` by default. Its public web health path is `GET /healthz`. Swagger, OpenAPI, and Spring Actuator are unavailable through the release proxy. Use the `local` backend profile for the interactive API reference. [Release configuration](deployment-guide.md)
+
 The API uses canonical uppercase enum strings such as `"CASH"` for account types and `"EXPENSE"` for transaction types. A JSON number such as `0` in an enum field returns HTTP `400`. Optional preference defaults apply when a value is omitted on creation. [Domain enumeration conventions](domain-enumerations.md)
 
 Services derive the owner from the authenticated caller and invoke owner-scoped repository methods. Controllers expose DTOs. [Repository layer](repository-layer.md)
