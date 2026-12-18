@@ -61,7 +61,7 @@ function AppRoutes() {
         </Routes>
       </Suspense>
       <Toaster position="top-center" toastOptions={{
-        style: { background: 'var(--fintrack-surface)', color: 'var(--fintrack-text)' },
+        style: { background: 'var(--fintrack-surface)', color: 'var(--fintrack-text)', maxWidth: 'min(24rem, calc(100vw - 2rem))', overflowWrap: 'anywhere' },
       }} />
     </>
   )
